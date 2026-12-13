@@ -102,6 +102,13 @@ public:
 /// @note If you need to work with FeatureType from different threads you need to use
 /// a unique FeaturesLoaderGuard instance for every thread.
 /// For an example of concurrent extracting feature details please see ConcurrentFeatureParsingTest.
+/// Calls f with the indices of the features of |range| in the cells of |covering| of a value of a map, in the
+/// increasing order, @see DataSource::ForEachFeatureIndexInCoveringForMWM: the same lookup without the edits, for a
+/// caller with its own value of the map, like the generator, which tells what a lookup of the search finds.
+void ForEachFeatureIndexInCovering(MwmValue & value, covering::AggCovering & covering, int scale,
+                                   std::pair<uint32_t, uint32_t> const & range, CheckUniqueIndexes & unique,
+                                   DataSource::FeatureIndexCallback const & f);
+
 class FeaturesLoaderGuard
 {
 public:
