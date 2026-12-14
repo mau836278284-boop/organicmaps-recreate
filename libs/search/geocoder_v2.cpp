@@ -1398,6 +1398,8 @@ void GeocoderV2::AddEdited(Context const & context, EditedQuery const & edited, 
       signals.m_errors = v2::idset::Errors(exact ? 0 : 1);
       signals.m_unconsumed = static_cast<uint16_t>(
           std::min<size_t>(v2::SearchResult::GetUnconsumedSize(ctx, parse), std::numeric_limits<uint16_t>::max()));
+      signals.m_querySize =
+          static_cast<uint16_t>(std::min<size_t>(ctx.m_tokenizer.GetSize(), std::numeric_limits<uint16_t>::max()));
       signals.m_tokens = static_cast<uint8_t>(parse.size());
       auto const roles = v2::SearchResult::GetRoles(parse, v2::Type::POI);
       signals.m_nameTokens = roles.m_name;
