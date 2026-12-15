@@ -25,6 +25,11 @@ final class RecentlyDeletedCategoriesViewModel: NSObject {
   private(set) var selectedIndexPaths: [IndexPath] = []
   private(set) var searchText = String()
 
+  var canDeleteAllCategories: Bool {
+    // Filtering only drops rows, so equal counts mean every list is visible.
+    filteredDataSource.elementsEqual(dataSource) { $0.content.count == $1.content.count }
+  }
+
   var stateDidChange: ((State) -> Void)?
   var filteredDataSourceDidChange: (([Section]) -> Void)?
   var onCategoriesIsEmpty: (() -> Void)?
@@ -104,6 +109,7 @@ extension RecentlyDeletedCategoriesViewModel {
   }
 
   func deleteSelectedCategories() {
+    guard !selectedIndexPaths.isEmpty || canDeleteAllCategories else { return }
     removeSelectedCategories { recentlyDeletedCategoriesManager.deleteRecentlyDeletedCategory(at: $0) }
   }
 

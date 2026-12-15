@@ -19,6 +19,13 @@ final class RecentlyDeletedCategoriesViewController: MWMViewController {
   private lazy var clearButton = UIBarButtonItem(title: LocalizedStrings.clear, style: .done, target: self, action: #selector(clearButtonDidTap))
   private lazy var recoverButton = UIBarButtonItem(title: LocalizedStrings.recover, style: .plain, target: self, action: #selector(recoverButtonDidTap))
   private lazy var deleteButton = UIBarButtonItem(title: LocalizedStrings.delete, style: .plain, target: self, action: #selector(deleteButtonDidTap))
+  private lazy var actionToolbarItems: [UIBarButtonItem] = {
+    let fixedSpace = UIBarButtonItem(barButtonSystemItem: .fixedSpace, target: nil, action: nil)
+    fixedSpace.width = Constants.fixedSpaceWidth
+    let flexibleSpace = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
+    return [fixedSpace, recoverButton, flexibleSpace, deleteButton, fixedSpace]
+  }()
+
   private let searchController = UISearchController(searchResultsController: nil)
   private let viewModel: RecentlyDeletedCategoriesViewModel
 
@@ -37,6 +44,7 @@ final class RecentlyDeletedCategoriesViewController: MWMViewController {
         let indexes = IndexSet(integersIn: 0 ... dataSource.count - 1)
         self.tableView.update { self.tableView.reloadSections(indexes, with: .automatic) }
       }
+      self.updateToolbarItems()
     }
     viewModel.onCategoriesIsEmpty = { [weak self] in
       self?.goBack()
@@ -68,21 +76,11 @@ final class RecentlyDeletedCategoriesViewController: MWMViewController {
   }
 
   private func setupToolBar() {
-    let fixedSpace = UIBarButtonItem(barButtonSystemItem: .fixedSpace, target: nil, action: nil)
-    fixedSpace.width = Constants.fixedSpaceWidth
-    let flexibleSpace = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
     let toolbarItemAttributes = [NSAttributedString.Key.font: UIFont.medium16.dynamic,
                                  NSAttributedString.Key.foregroundColor: UIColor.linkBlue]
     recoverButton.setTitleTextAttributes(toolbarItemAttributes, for: .normal)
     deleteButton.setTitleTextAttributes([NSAttributedString.Key.font: UIFont.medium16.dynamic], for: .normal)
     deleteButton.tintColor = .redPrimary
-    toolBar.items = [
-      fixedSpace,
-      recoverButton,
-      flexibleSpace,
-      deleteButton,
-      fixedSpace,
-    ]
   }
 
   private func setupSearchBar() {
@@ -141,6 +139,15 @@ final class RecentlyDeletedCategoriesViewController: MWMViewController {
       deleteButton.title = LocalizedStrings.delete
       searchController.searchBar.isUserInteractionEnabled = false
       navigationItem.rightBarButtonItem = clearButton
+    }
+    updateToolbarItems()
+  }
+
+  private func updateToolbarItems() {
+    let showsDelete = viewModel.state == .someSelected || viewModel.canDeleteAllCategories
+    let items = showsDelete ? actionToolbarItems : actionToolbarItems.filter { $0 !== deleteButton }
+    if toolBar.items != items {
+      toolBar.items = items
     }
   }
 
