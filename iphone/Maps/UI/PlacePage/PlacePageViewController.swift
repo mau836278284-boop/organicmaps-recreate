@@ -84,6 +84,7 @@ private final class RectShadowView: UIView {
   private var currentScrollContentOffset: CGPoint?
   private var previousScrollContentOffset: CGPoint?
   private var userDefinedStep: PlacePageState?
+  private var stopBeforeLayout: PlacePageState?
   private var isNavigationBarVisible: Bool { layout?.navigationBar?.parent === self }
   private var isFirstOpening = true
   private var isVisible: Bool = false
@@ -108,6 +109,14 @@ private final class RectShadowView: UIView {
 
   override func viewWillLayoutSubviews() {
     super.viewWillLayoutSubviews()
+    // The new size can clamp the offset before viewDidLayoutSubviews, so remember the sheet stop now.
+    // A short place page reaches the full stop at its content end, as scrollTo clamps it, so ties prefer later stops.
+    // The side panel has no stops, so switching from it to the sheet keeps showing the full place page.
+    let maxOffset = scrollView.contentSize.height - scrollView.height
+    let offset = scrollView.contentOffset.y
+    stopBeforeLayout = appliedTabletLayout == false
+      ? scrollSteps.reversed().min { abs(min($0.offset, maxOffset) - offset) < abs(min($1.offset, maxOffset) - offset) }
+      : nil
     let usesTabletLayout = usesTabletLayout
     scrollViewTopConstraint.constant = usesTabletLayout ? -view.safeAreaInsets.top : 0
     scrollView.contentInsetAdjustmentBehavior = usesTabletLayout ? .never : .automatic
@@ -187,7 +196,7 @@ private final class RectShadowView: UIView {
       if layout.headerViewController.isEditingTitle {
         updateContentOffsetForTitleEditing()
       } else {
-        showLastStop(animated: false)
+        showStop(like: stopBeforeLayout)
       }
     }
     if !usesTabletLayout, presentationChanged || scrollHeightChanged {
@@ -373,6 +382,25 @@ private final class RectShadowView: UIView {
       scrollTo(CGPoint(x: 0, y: lastStop.offset), animated: animated, forced: true)
       userDefinedStep = lastStop
     }
+  }
+
+  /// Keeps the sheet at the same kind of stop after a size change. Landscape has no previewPlus, so the preview
+  /// replaces it.
+  private func showStop(like step: PlacePageState?) {
+    let stop = scrollSteps.last(where: { candidate in
+      switch (step, candidate) {
+      case (.preview, .preview), (.previewPlus, .preview), (.previewPlus, .previewPlus):
+        return true
+      default:
+        return false
+      }
+    })
+    guard let stop else {
+      showLastStop(animated: false)
+      return
+    }
+    scrollTo(CGPoint(x: 0, y: stop.offset), animated: false, forced: true)
+    userDefinedStep = stop
   }
 
   private func updateTopBound(_ bound: CGFloat, updatingViewport: Bool = true) {
