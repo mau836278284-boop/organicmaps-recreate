@@ -77,31 +77,21 @@ std::vector<std::string> SliceKeys(std::vector<std::pair<std::string, std::strin
   [self.tableView reloadData];
 }
 
-- (BOOL)searchBarShouldBeginEditing:(UISearchBar *)searchBar
-{
-  self.isSearch = NO;
-  [self searchBar:searchBar setActiveState:YES];
-  return YES;
-}
-
 - (BOOL)searchBarShouldEndEditing:(UISearchBar *)searchBar
 {
   if (!searchBar.text.length)
   {
     self.isSearch = NO;
-    [self searchBar:searchBar setActiveState:NO];
+    m_displayedKeys = SliceKeys(m_allCuisines);
   }
   return YES;
 }
 
 - (void)searchBarCancelButtonClicked:(UISearchBar *)searchBar
 {
-  self.isSearch = NO;
   [searchBar resignFirstResponder];
   searchBar.text = @"";
-  [self searchBar:searchBar setActiveState:NO];
-  m_displayedKeys = SliceKeys(m_allCuisines);
-  [self.tableView reloadData];
+  [self searchBar:searchBar textDidChange:searchBar.text];
 }
 
 - (void)searchBarSearchButtonClicked:(UISearchBar *)searchBar
@@ -111,11 +101,6 @@ std::vector<std::string> SliceKeys(std::vector<std::pair<std::string, std::strin
 - (UIBarPosition)positionForBar:(id<UIBarPositioning>)bar
 {
   return UIBarPositionTopAttached;
-}
-- (void)searchBar:(UISearchBar *)searchBar setActiveState:(BOOL)isActiveState
-{
-  if (!isActiveState)
-    m_displayedKeys = SliceKeys(m_allCuisines);
 }
 
 #pragma mark - Configuration
