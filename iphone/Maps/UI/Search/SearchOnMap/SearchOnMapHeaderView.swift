@@ -88,10 +88,8 @@ final class SearchOnMapHeaderView: UIView {
 
   private func setupGrabberTapHandlerView() {
     grabberTapHandlerView.backgroundColor = .clear
-    iPhoneSpecific {
-      let tapGesture = UITapGestureRecognizer(target: self, action: #selector(grabberDidTap))
-      grabberTapHandlerView.addGestureRecognizer(tapGesture)
-    }
+    let tapGesture = UITapGestureRecognizer(target: self, action: #selector(grabberDidTap))
+    grabberTapHandlerView.addGestureRecognizer(tapGesture)
   }
 
   private func setupSearchBar() {
