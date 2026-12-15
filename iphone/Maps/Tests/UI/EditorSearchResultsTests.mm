@@ -47,13 +47,18 @@
   NSInteger const resultCount = [dataSource tableView:table numberOfRowsInSection:0];
   XCTAssertGreaterThan(resultCount, 0);
 
-  if ([searchDelegate respondsToSelector:@selector(searchBarShouldEndEditing:)])
-    XCTAssertTrue([searchDelegate searchBarShouldEndEditing:searchBar]);
+  if ([searchDelegate respondsToSelector:@selector(searchBarTextDidEndEditing:)])
+    [searchDelegate searchBarTextDidEndEditing:searchBar];
   if ([searchDelegate respondsToSelector:@selector(searchBarShouldBeginEditing:)])
     XCTAssertTrue([searchDelegate searchBarShouldBeginEditing:searchBar]);
 
   XCTAssertEqual([dataSource numberOfSectionsInTableView:table], 1);
   XCTAssertEqual([dataSource tableView:table numberOfRowsInSection:0], resultCount);
+
+  searchBar.text = @"";
+  if ([searchDelegate respondsToSelector:@selector(searchBarTextDidEndEditing:)])
+    [searchDelegate searchBarTextDidEndEditing:searchBar];
+  XCTAssertEqual([dataSource numberOfSectionsInTableView:table], 2);
 }
 
 - (void)testObjectCategorySearchSurvivesRefocusWithRecentCategories

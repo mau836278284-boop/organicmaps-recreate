@@ -286,14 +286,10 @@ NSString * const kToEditorSegue = @"CategorySelectorToEditorSegue";
   [self.tableView reloadData];
 }
 
-- (BOOL)searchBarShouldEndEditing:(UISearchBar *)searchBar
+- (void)searchBarTextDidEndEditing:(UISearchBar *)searchBar
 {
-  if (!searchBar.text.length)
-  {
-    [self.dataSource search:@""];
-    self.isSearch = NO;
-  }
-  return YES;
+  if (self.isSearch && !searchBar.text.length)
+    [self searchBar:searchBar textDidChange:@""];
 }
 
 - (void)searchBarCancelButtonClicked:(UISearchBar *)searchBar

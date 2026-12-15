@@ -77,14 +77,10 @@ std::vector<std::string> SliceKeys(std::vector<std::pair<std::string, std::strin
   [self.tableView reloadData];
 }
 
-- (BOOL)searchBarShouldEndEditing:(UISearchBar *)searchBar
+- (void)searchBarTextDidEndEditing:(UISearchBar *)searchBar
 {
-  if (!searchBar.text.length)
-  {
-    self.isSearch = NO;
-    m_displayedKeys = SliceKeys(m_allCuisines);
-  }
-  return YES;
+  if (self.isSearch && !searchBar.text.length)
+    [self searchBar:searchBar textDidChange:@""];
 }
 
 - (void)searchBarCancelButtonClicked:(UISearchBar *)searchBar
