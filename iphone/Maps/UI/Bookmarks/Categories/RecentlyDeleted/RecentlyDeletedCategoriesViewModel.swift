@@ -12,20 +12,14 @@ final class RecentlyDeletedCategoriesViewModel: NSObject {
   }
 
   private var recentlyDeletedCategoriesManager: BookmarksManager
-  private var dataSource: [Section] = [] {
-    didSet {
-      if dataSource.isEmpty {
-        onCategoriesIsEmpty?()
-      }
-    }
-  }
+  private var dataSource: [Section] = []
 
   private(set) var state: State = .nothingSelected
   private(set) var filteredDataSource: [Section] = []
   private(set) var selectedIndexPaths: [IndexPath] = []
   private(set) var searchText = String()
 
-  var canDeleteAllCategories: Bool {
+  var showsAllCategories: Bool {
     // Filtering only drops rows, so equal counts mean every list is visible.
     filteredDataSource.elementsEqual(dataSource) { $0.content.count == $1.content.count }
   }
@@ -61,36 +55,46 @@ final class RecentlyDeletedCategoriesViewModel: NSObject {
     stateDidChange?(state)
   }
 
-  private func updateFilteredDataSource(_ dataSource: [Section]) {
+  private func updateFilteredDataSource() {
     filteredDataSource = dataSource.filtered(using: searchText)
     filteredDataSourceDidChange?(filteredDataSource)
   }
 
+  private func replaceDataSource(with sections: [Section]) {
+    let becameEmpty = !dataSource.isEmpty && sections.isEmpty
+    if !selectedIndexPaths.isEmpty {
+      cancelSelecting()
+    }
+    dataSource = sections
+    updateFilteredDataSource()
+    if becameEmpty {
+      onCategoriesIsEmpty?()
+    }
+  }
+
   private func removeCategories(at indexPaths: [IndexPath], completion: ([URL]) -> Void) {
-    var fileToRemoveURLs: [URL]
+    let removedURLs: [URL]
+    let remainingSections: [Section]
     if indexPaths.isEmpty {
-      // Remove all without selection.
-      fileToRemoveURLs = dataSource.flatMap { $0.content.map(\.fileURL) }
-      dataSource.removeAll()
+      removedURLs = dataSource.flatMap { $0.content.map(\.fileURL) }
+      remainingSections = []
     } else {
-      fileToRemoveURLs = [URL]()
-      indexPaths.forEach { [weak self] indexPath in
-        guard let self else { return }
-        let fileToRemoveURL = self.filteredDataSource[indexPath.section].content[indexPath.row].fileURL
-        self.dataSource[indexPath.section].content.removeAll { $0.fileURL == fileToRemoveURL }
-        fileToRemoveURLs.append(fileToRemoveURL)
+      removedURLs = indexPaths.map { filteredDataSource[$0.section].content[$0.row].fileURL }
+      let removed = Set(removedURLs)
+      remainingSections = dataSource.compactMap { section in
+        let remaining = section.content.filter { !removed.contains($0.fileURL) }
+        return remaining.isEmpty ? nil : Section(content: remaining)
       }
     }
-    updateFilteredDataSource(dataSource)
-    updateState(to: .nothingSelected)
-    completion(fileToRemoveURLs)
+    guard !removedURLs.isEmpty else { return }
+
+    replaceDataSource(with: remainingSections)
+    completion(removedURLs)
   }
 
   private func removeSelectedCategories(completion: ([URL]) -> Void) {
-    let removeAll = selectedIndexPaths.isEmpty || selectedIndexPaths.count == dataSource.flatMap(\.content).count
-    removeCategories(at: removeAll ? [] : selectedIndexPaths, completion: completion)
-    selectedIndexPaths.removeAll()
-    updateState(to: .nothingSelected)
+    guard !selectedIndexPaths.isEmpty || showsAllCategories else { return }
+    removeCategories(at: selectedIndexPaths, completion: completion)
   }
 }
 
@@ -99,9 +103,7 @@ final class RecentlyDeletedCategoriesViewModel: NSObject {
 extension RecentlyDeletedCategoriesViewModel {
   func fetchRecentlyDeletedCategories() {
     let categories = recentlyDeletedCategoriesManager.getRecentlyDeletedCategories()
-    guard !categories.isEmpty else { return }
-    dataSource = [Section(content: categories)]
-    updateFilteredDataSource(dataSource)
+    replaceDataSource(with: categories.isEmpty ? [] : [Section(content: categories)])
   }
 
   func deleteCategory(at indexPath: IndexPath) {
@@ -109,7 +111,6 @@ extension RecentlyDeletedCategoriesViewModel {
   }
 
   func deleteSelectedCategories() {
-    guard !selectedIndexPaths.isEmpty || canDeleteAllCategories else { return }
     removeSelectedCategories { recentlyDeletedCategoriesManager.deleteRecentlyDeletedCategory(at: $0) }
   }
 
@@ -144,24 +145,25 @@ extension RecentlyDeletedCategoriesViewModel {
   }
 
   func startSearching() {
+    selectedIndexPaths.removeAll()
     updateState(to: .searching)
   }
 
   func cancelSearching() {
     searchText.removeAll()
     selectedIndexPaths.removeAll()
-    updateFilteredDataSource(dataSource)
+    updateFilteredDataSource()
     updateState(to: .nothingSelected)
   }
 
   func search(_ searchText: String) {
-    updateState(to: .searching)
+    startSearching()
     guard !searchText.isEmpty else {
       cancelSearching()
       return
     }
     self.searchText = searchText
-    updateFilteredDataSource(dataSource)
+    updateFilteredDataSource()
   }
 }
 
