@@ -871,11 +871,6 @@
 "editor_edits_sent_message" = "Ghi chú của bạn sẽ được gửi tới OpenStreetMap";
 "text_more_button" = "…thêm";
 "refresh" = "Cập nhật";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "Tắt ghi lại tuyến đường đã đi gần đây của bạn?";
-"off_recent_track_background_button" = "Tắt";
-"recent_track_background_dialog_message" = "Organic Maps sử dụng định vị của bạn trong ứng dụng chạy nền để ghi lại tuyến đường đã đi gần đây của bạn.";
 "general_settings" = "Thiết lập chung";
 
 /* "traffic" as in road congestion */
