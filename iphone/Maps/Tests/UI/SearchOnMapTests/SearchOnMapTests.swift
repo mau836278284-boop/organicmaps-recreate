@@ -194,50 +194,47 @@ final class SearchOnMapTests: XCTestCase {
     searchManager.results = results
 
     interactor.handle(.didSelectResult(results[0], withQuery: query))
-    if isiPad {
-      XCTAssertEqual(currentState, .searching)
-      XCTAssertEqual(view.viewModel.presentationStep, .expanded)
-    } else {
-      XCTAssertEqual(currentState, .hidden)
-      XCTAssertEqual(view.viewModel.presentationStep, .hidden)
-    }
+    XCTAssertEqual(searchManager.showResultCallCount, 1)
+    XCTAssertEqual(view.viewModel.presentationStep, .expanded)
+
+    interactor.handle(.didSelectPlaceOnMap(fitsBesideSearch: false))
+    XCTAssertEqual(currentState, .hidden)
+    XCTAssertEqual(view.viewModel.presentationStep, .hidden)
   }
 
   func test_GivenSearchIsActive_WhenSelectPlaceOnMap_ThenHideSearch() {
     interactor.handle(.openSearch)
     XCTAssertEqual(view.viewModel.presentationStep, .expanded)
 
-    interactor.handle(.didSelectPlaceOnMap)
+    interactor.handle(.didSelectPlaceOnMap(fitsBesideSearch: false))
 
-    if isiPad {
-      XCTAssertNotEqual(view.viewModel.presentationStep, .hidden)
-    } else {
-      XCTAssertEqual(view.viewModel.presentationStep, .hidden)
-    }
+    XCTAssertEqual(view.viewModel.presentationStep, .hidden)
   }
 
   func test_GivenSearchIsHidden_WhenPPDeselected_ThenShowSearch() {
     interactor.handle(.openSearch)
-    XCTAssertEqual(view.viewModel.isTyping, true)
-
-    let query = SearchQuery("text", source: .typedText)
-    interactor.handle(.didSelect(query))
-
-    let results = SearchResult.stubResults()
-    searchManager.results = results
-
-    interactor.handle(.didSelectResult(results[0], withQuery: query))
-    if isiPad {
-      XCTAssertEqual(currentState, .searching)
-      XCTAssertEqual(view.viewModel.presentationStep, .expanded)
-    } else {
-      XCTAssertEqual(currentState, .hidden)
-      XCTAssertEqual(view.viewModel.presentationStep, .hidden)
-    }
+    interactor.handle(.didSelectPlaceOnMap(fitsBesideSearch: false))
+    XCTAssertEqual(view.viewModel.presentationStep, .hidden)
 
     interactor.handle(.didDeselectPlaceOnMap)
     XCTAssertEqual(currentState, .searching)
     XCTAssertEqual(view.viewModel.presentationStep, .expanded)
+  }
+
+  func test_GivenSearchHiddenForRouting_WhenPlaceIsSelectedAndWindowWidens_ThenKeepsSearchHidden() {
+    presenter = SearchOnMapPresenter(shouldHideForRouting: true, didChangeState: nil)
+    presenter.view = view
+    interactor = SearchOnMapInteractor(presenter: presenter, searchManager: searchManager)
+    interactor.handle(.openSearch)
+    let query = SearchQuery("cafe", source: .typedText)
+    interactor.handle(.didType(query))
+    interactor.handle(.searchButtonDidTap(query))
+    XCTAssertEqual(view.viewModel.presentationStep, .hidden)
+
+    interactor.handle(.didSelectPlaceOnMap(fitsBesideSearch: false))
+    interactor.handle(.didChangePlacePageFit(fitsBesideSearch: true))
+
+    XCTAssertEqual(view.viewModel.presentationStep, .hidden)
   }
 
   func test_GivenSearchIsOpen_WhenCloseSearch_ThenHideSearch() {

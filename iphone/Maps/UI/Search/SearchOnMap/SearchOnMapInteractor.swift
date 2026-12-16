@@ -4,6 +4,8 @@ final class SearchOnMapInteractor: NSObject {
   private let routePointSelector: RoutePointSelecting?
   private weak var mapViewController: MapViewController?
   private var isUpdatesDisabled = false
+  private var isPlaceSelected = false
+  private var isHiddenForPlacePage = false
 
   init(presenter: SearchOnMapPresenter,
        searchManager: SearchManager.Type = Search.self,
@@ -38,6 +40,9 @@ final class SearchOnMapInteractor: NSObject {
   private func resolve(_ event: SearchOnMap.Request) -> SearchOnMap.Response {
     switch event {
     case .openSearch:
+      if isiPad, isHiddenForPlacePage {
+        mapViewController?.dismissPlacePage()
+      }
       return .showHistoryAndCategory
 
     case .hideSearch:
@@ -84,11 +89,19 @@ final class SearchOnMapInteractor: NSObject {
     case .didSelectResult(let result, let query):
       return processSelectedResult(result, query: query)
 
-    case .didSelectPlaceOnMap:
-      return isiPad ? .none : .setSearchScreenHidden(true)
+    case .didSelectPlaceOnMap(let fitsBesideSearch):
+      isPlaceSelected = true
+      return fitsBesideSearch ? .none : hideForPlacePage()
 
     case .didDeselectPlaceOnMap:
       return deselectPlaceOnMap()
+
+    case .didChangePlacePageFit(let fitsBesideSearch):
+      guard isPlaceSelected else { return .none }
+      guard fitsBesideSearch else { return hideForPlacePage() }
+      guard isHiddenForPlacePage else { return .none }
+      isHiddenForPlacePage = false
+      return .setSearchScreenHidden(false)
 
     case .didStartDraggingMap:
       return .setSearchScreenCompact
@@ -145,7 +158,7 @@ final class SearchOnMapInteractor: NSObject {
         return closeSearch()
       }
       searchManager.showResult(at: result.index)
-      return isiPad ? .none : .setSearchScreenHidden(true)
+      return .none
     case .suggestion:
       let suggestionQuery = SearchQuery(result.suggestion,
                                         locale: query.locale,
@@ -166,7 +179,15 @@ final class SearchOnMapInteractor: NSObject {
   }
 
   private func deselectPlaceOnMap() -> SearchOnMap.Response {
-    .setSearchScreenHidden(false)
+    isPlaceSelected = false
+    isHiddenForPlacePage = false
+    return .setSearchScreenHidden(false)
+  }
+
+  private func hideForPlacePage() -> SearchOnMap.Response {
+    guard !presenter.isSearchScreenHidden else { return .none }
+    isHiddenForPlacePage = true
+    return .setSearchScreenHidden(true)
   }
 
   private func closeSearch() -> SearchOnMap.Response {

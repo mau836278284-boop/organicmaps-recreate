@@ -12,6 +12,7 @@ final class SearchOnMapPresenter {
   }
 
   private var viewModel: ViewModel = .initial
+  var isSearchScreenHidden: Bool { viewModel.presentationStep == .hidden }
   let shouldHideForRouting: Bool
   private var didChangeState: ((SearchOnMapState) -> Void)?
 

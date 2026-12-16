@@ -74,8 +74,9 @@ enum SearchOnMap {
     case didSelectMapPoint(CGPoint)
     case didCancelMapPoint
     case refreshRoutePointActions
-    case didSelectPlaceOnMap
+    case didSelectPlaceOnMap(fitsBesideSearch: Bool)
     case didDeselectPlaceOnMap
+    case didChangePlacePageFit(fitsBesideSearch: Bool)
     case didUpdatePresentationStep(SearchOnMapModalPresentationStep)
     case updateVisibleAreaInsets(UIEdgeInsets)
   }

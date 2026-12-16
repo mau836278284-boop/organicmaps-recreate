@@ -190,8 +190,12 @@ final class NavigationDashboardViewController: UIViewController {
   }
 
   private func visibleAreaInsets(for frame: CGRect) -> UIEdgeInsets {
+    if isiPad {
+      guard frame.minY < view.bounds.maxY else { return .zero }
+      return UIEdgeInsets(top: 0, left: frame.maxX - view.bounds.minX, bottom: 0, right: 0)
+    }
     let isCompact = traitCollection.verticalSizeClass == .compact
-    let bottom = (isCompact || isiPad) ? 0 : frame.height - frame.origin.y
+    let bottom = isCompact ? 0 : frame.height - frame.origin.y
     return UIEdgeInsets(top: 0, left: 0, bottom: bottom, right: 0)
   }
 
