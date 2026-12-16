@@ -1,8 +1,9 @@
 package app.organicmaps.wear
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
-import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.text.TextUtils
 import android.util.Log
@@ -10,11 +11,11 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.app.NotificationManagerCompat
 import app.organicmaps.wear.protocol.WearDistanceUnit
 import app.organicmaps.wear.protocol.WearNavigationData
 import app.organicmaps.wear.protocol.WearNavigationDetails
 import app.organicmaps.wear.protocol.WearNavigationMode
-import app.organicmaps.wear.protocol.gms.WearNavigationDataMapCodec
 import app.organicmaps.wear.protocol.gms.WearNavigationDetailsDataMapCodec
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.CapabilityInfo
@@ -22,11 +23,9 @@ import com.google.android.gms.wearable.DataClient
 import com.google.android.gms.wearable.DataEventBuffer
 import com.google.android.gms.wearable.DataItemBuffer
 import com.google.android.gms.wearable.DataMap
-import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.Node
-import com.google.android.gms.wearable.PutDataRequest
 import com.google.android.gms.wearable.Wearable
 
 /**
@@ -73,9 +72,12 @@ class MainActivity :
     private val messageListenerRetryRunnable =
         Runnable { registerMessageListener(uiState.generation) }
     private var refreshGeneration = 0
+    private var notificationPermissionRequested = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        notificationPermissionRequested =
+            savedInstanceState?.getBoolean(KEY_NOTIFICATION_PERMISSION_REQUESTED) ?: false
 
         setupViews()
 
@@ -187,7 +189,7 @@ class MainActivity :
         registerMessageListener(generation)
 
         dataClient
-            .addListener(this, NAVIGATION_STATE_URI, DataClient.FILTER_LITERAL)
+            .addListener(this, NavigationStateSource.NAVIGATION_STATE_URI, DataClient.FILTER_LITERAL)
             .addOnSuccessListener {
                 if (isResumed(generation)) {
                     refreshNavigationState()
@@ -213,6 +215,11 @@ class MainActivity :
             }.addOnFailureListener { exception ->
                 Log.w(TAG, "Failed to listen for phone capability changes", exception)
             }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_NOTIFICATION_PERMISSION_REQUESTED, notificationPermissionRequested)
     }
 
     override fun onPause() {
@@ -309,12 +316,12 @@ class MainActivity :
     }
 
     private fun readNavigationState(companion: Node, generation: Int) {
-        val uri = navigationStateUri(companion.id)
+        val uri = NavigationStateSource.navigationStateUri(companion.id)
 
         dataClient
             .getDataItems(uri, DataClient.FILTER_LITERAL)
             .addOnSuccessListener { dataItems ->
-                renderFromDataItems(dataItems, generation)
+                renderFromDataItems(companion, dataItems, generation)
             }.addOnFailureListener { exception ->
                 Log.w(TAG, "Failed to read navigation state", exception)
                 if (isCurrent(generation)) {
@@ -323,28 +330,31 @@ class MainActivity :
             }
     }
 
-    private fun renderFromDataItems(dataItems: DataItemBuffer, generation: Int) {
+    private fun renderFromDataItems(companion: Node, dataItems: DataItemBuffer, generation: Int) {
         val mode =
             try {
                 // A node owns at most one DataItem at a path. Treat any unexpected result as no current
                 // state.
-                if (dataItems.count == 1) {
-                    WearNavigationDataMapCodec.decode(
-                        DataMapItem.fromDataItem(dataItems[0]).dataMap,
-                    )
-                } else {
-                    null
-                }
-            } catch (exception: IllegalStateException) {
-                Log.w(TAG, "Failed to decode Wear navigation state", exception)
-                null
+                if (dataItems.count == 1) NavigationStateSource.decodeMode(dataItems[0]) else null
             } finally {
                 dataItems.release()
             }
 
-        if (isCurrent(generation)) {
-            render(mode ?: WearNavigationMode.NORMAL)
+        if (!isCurrent(generation)) return
+
+        render(mode ?: WearNavigationMode.NORMAL)
+        if (mode == WearNavigationMode.NAVIGATION) {
+            keepNavigationInBackground()
+            syncNavigationWithPhone(companion)
         }
+    }
+
+    private fun syncNavigationWithPhone(companion: Node) {
+        messageClient
+            .sendMessage(companion.id, WearNavigationData.PATH_NAVIGATION_SYNC, byteArrayOf())
+            .addOnFailureListener { exception ->
+                Log.w(TAG, "Failed to sync navigation with the phone", exception)
+            }
     }
 
     private fun isCurrent(generation: Int): Boolean = uiState.resumed && generation == refreshGeneration
@@ -367,6 +377,18 @@ class MainActivity :
 
         subtitle.setText(R.string.wear_navigation_active_message)
         renderNavigationDetails(uiState.details)
+    }
+
+    // Called only while resumed: Android does not allow starting a foreground service from the background.
+    private fun keepNavigationInBackground() {
+        // Without notifications the Ongoing Activity is hidden, so the service would be of no use.
+        if (NotificationManagerCompat.from(this).areNotificationsEnabled()) {
+            NavigationOngoingService.start(this)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notificationPermissionRequested) {
+            // The screen resumes after the dialog and starts the service once the permission is granted.
+            notificationPermissionRequested = true
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_PERMISSION_REQUEST)
+        }
     }
 
     private fun cancelStaleDetailsTimer() {
@@ -423,14 +445,8 @@ class MainActivity :
     companion object {
         private const val DETAILS_STALE_TIMEOUT_MS = 5_000L
         private const val MESSAGE_LISTENER_RETRY_DELAY_MS = 2_000L
+        private const val NOTIFICATION_PERMISSION_REQUEST = 1
+        private const val KEY_NOTIFICATION_PERMISSION_REQUESTED = "notification_permission_requested"
         private val TAG = MainActivity::class.java.simpleName
-        private val NAVIGATION_STATE_URI = navigationStateUri("*")
-
-        private fun navigationStateUri(authority: String): Uri = Uri
-            .Builder()
-            .scheme(PutDataRequest.WEAR_URI_SCHEME)
-            .authority(authority)
-            .path(WearNavigationData.PATH_NAVIGATION_STATE)
-            .build()
     }
 }
