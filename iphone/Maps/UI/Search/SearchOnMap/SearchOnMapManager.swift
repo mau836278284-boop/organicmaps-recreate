@@ -56,8 +56,16 @@ final class SearchOnMapManager: NSObject {
     interactor?.handle(.closeSearch)
   }
 
-  func setPlaceOnMapSelected(_ isSelected: Bool) {
-    interactor?.handle(isSelected ? .didSelectPlaceOnMap : .didDeselectPlaceOnMap)
+  func placeOnMapSelected(fitsBesideSearch: Bool) {
+    interactor?.handle(.didSelectPlaceOnMap(fitsBesideSearch: fitsBesideSearch))
+  }
+
+  func placeOnMapDeselected() {
+    interactor?.handle(.didDeselectPlaceOnMap)
+  }
+
+  func placePageFitDidChange(_ fitsBesideSearch: Bool) {
+    interactor?.handle(.didChangePlacePageFit(fitsBesideSearch: fitsBesideSearch))
   }
 
   func setMapIsDragging() {
