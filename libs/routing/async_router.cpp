@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <functional>
+#include <thread>
 #include <unordered_set>
 
 namespace routing
