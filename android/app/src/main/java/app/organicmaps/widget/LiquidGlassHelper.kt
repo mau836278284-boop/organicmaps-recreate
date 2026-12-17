@@ -38,9 +38,6 @@ object LiquidGlassHelper {
 
     @JvmStatic
     fun isHighContrastOrPowerSave(context: Context): Boolean {
-        val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
-        if (powerManager?.isPowerSaveMode == true) return true
-
         val highContrast = runCatching {
             Settings.Secure.getInt(context.contentResolver, HIGH_TEXT_CONTRAST_KEY, 0) == 1
         }.getOrDefault(false)
@@ -53,6 +50,8 @@ object LiquidGlassHelper {
     @JvmStatic
     fun areAnimationsReduced(context: Context): Boolean {
         if (isHighContrastOrPowerSave(context)) return true
+        val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        if (powerManager?.isPowerSaveMode == true) return true
         val scale = runCatching {
             Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1.0f)
         }.getOrDefault(1.0f)
@@ -78,12 +77,13 @@ object LiquidGlassHelper {
         val config = LiquidGlassRenderer.GlassConfig(
             blurRadiusDp = if (isClear) 16f else 22f,
             bevelDp = if (isClear) 15f else 18f,
-            refractDp = if (isClear) 22f else 18f,
-            dispersion = if (isClear) 0.30f else 0.22f,
-            saturationPct = if (isClear) 122f else 115f,
-            adaptiveTint = isClear,
-            fixedTintColor = if (isClear) Color.TRANSPARENT else regularTintColor(view.context),
-            dimAmount = if (isClear) 0.02f else 0.04f,
+            refractDp = if (isClear) 22f else 20f,
+            dispersion = if (isClear) 0.30f else 0.24f,
+            saturationPct = if (isClear) 126f else 124f,
+            adaptiveTint = true,
+            regularStrength = if (isClear) 0f else 1f,
+            fixedTintColor = Color.TRANSPARENT,
+            dimAmount = if (isClear) 0.01f else 0.02f,
             radiusTopLeftDp = cornerRadiusDp,
             radiusTopRightDp = cornerRadiusDp,
             radiusBottomRightDp = if (isTopOnlySheet) 0f else cornerRadiusDp,

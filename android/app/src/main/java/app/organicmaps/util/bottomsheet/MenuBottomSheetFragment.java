@@ -2,11 +2,14 @@ package app.organicmaps.util.bottomsheet;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -64,6 +67,15 @@ public class MenuBottomSheetFragment extends BottomSheetDialogFragment
         // Fully-expanded sheet covers the nav-bar region with ?cardBackground, so nav-bar
         // icons must contrast with the card background — dark in light mode, light in dark.
         insetsController.setAppearanceLightNavigationBars(!ThemeUtils.isDarkTheme(requireContext()));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+        {
+          window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+          window.getAttributes().setBlurBehindRadius(36);
+          window.setAttributes(window.getAttributes());
+        }
+        final View sheet = findViewById(com.google.android.material.R.id.design_bottom_sheet);
+        if (sheet != null)
+          sheet.setBackgroundColor(Color.TRANSPARENT);
       }
     };
   }
@@ -91,6 +103,7 @@ public class MenuBottomSheetFragment extends BottomSheetDialogFragment
   public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState)
   {
     super.onViewCreated(view, savedInstanceState);
+    view.setBackgroundResource(R.drawable.bg_liquid_glass_sheet);
     attachToNearestContext();
     TextView titleView = view.findViewById(R.id.bottomSheetTitle);
     RecyclerView recyclerView = view.findViewById(R.id.bottomSheetMenuContainer);

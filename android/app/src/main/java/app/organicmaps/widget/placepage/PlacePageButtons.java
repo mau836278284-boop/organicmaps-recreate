@@ -22,6 +22,7 @@ import app.organicmaps.util.Graphics;
 import app.organicmaps.util.ThemeUtils;
 import app.organicmaps.util.WindowInsetUtils.PaddingInsetsListener;
 import app.organicmaps.util.bottomsheet.MenuBottomSheetFragment;
+import app.organicmaps.widget.LiquidGlassHelper;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -48,6 +49,10 @@ public final class PlacePageButtons extends Fragment implements Observer<List<Pl
   {
     super.onViewCreated(view, savedInstanceState);
     mButtonsContainer = view.findViewById(R.id.container);
+    final View buttonsLayout = view.findViewById(R.id.pp_buttons_layout);
+    if (buttonsLayout != null)
+      LiquidGlassHelper.applyGlassSurface(buttonsLayout, R.drawable.bg_liquid_glass_bar,
+          R.drawable.bg_liquid_glass_bar_fallback, 0f, 12f);
     // Only bottom padding is required for the place-page buttons row.
     ViewCompat.setOnApplyWindowInsetsListener(
         view, PaddingInsetsListener.onlyBottom(WindowInsetsCompat.Type.systemBars()
@@ -169,7 +174,11 @@ public final class PlacePageButtons extends Fragment implements Observer<List<Pl
       tint = R.attr.iconTint;
     icon.setImageDrawable(Graphics.tint(context, current.getIcon(), tint));
     if (isPrimary)
+    {
       title.setTextColor(ThemeUtils.getColor(context, tint));
+      parent.setBackgroundResource(R.drawable.bg_liquid_glass_tab_active);
+    }
+    LiquidGlassHelper.attachLiquidPress(parent);
     parent.setOnClickListener((view) -> {
       if (current.getType() == ButtonType.MORE)
         showMoreBottomSheet();

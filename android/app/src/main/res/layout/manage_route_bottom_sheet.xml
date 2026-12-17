@@ -10,7 +10,10 @@
     android:orientation="horizontal"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:backgroundTint="@color/routing_bottom_manage_route_background">
+    android:layout_marginStart="@dimen/margin_half"
+    android:layout_marginEnd="@dimen/margin_half"
+    android:layout_marginTop="@dimen/margin_quarter"
+    android:background="@drawable/bg_liquid_glass_inner_card">
 
     <androidx.recyclerview.widget.RecyclerView
       android:id="@+id/manage_route_list"

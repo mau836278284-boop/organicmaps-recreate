@@ -48,6 +48,7 @@ import app.organicmaps.util.UiUtils;
 import app.organicmaps.util.Utils;
 import app.organicmaps.util.bottomsheet.MenuBottomSheetFragment;
 import app.organicmaps.util.bottomsheet.MenuBottomSheetItem;
+import app.organicmaps.widget.LiquidGlassHelper;
 import app.organicmaps.widget.colorpicker.ColorPickerFragment;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -161,6 +162,8 @@ public class PlacePageController
     mPlacePageRoot = view.findViewById(R.id.pp_root);
     mPpBottomContainer = view.findViewById(R.id.pp_bottom_container);
     mPlacePage = view.findViewById(R.id.placepage);
+    LiquidGlassHelper.applyGlassSurface(mPlacePage, R.drawable.bg_liquid_glass_sheet,
+        R.drawable.bg_liquid_glass_sheet_fallback, 24f, 12f);
     mPlacePageContainer = view.findViewById(R.id.placepage_container);
     mPlacePageBehavior = BottomSheetBehavior.from(mPlacePage);
 

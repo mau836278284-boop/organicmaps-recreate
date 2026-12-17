@@ -4,7 +4,7 @@
   xmlns:tools="http://schemas.android.com/tools"
   android:layout_width="match_parent"
   android:layout_height="wrap_content"
-  android:background="?panel"
+  android:background="@android:color/transparent"
   android:orientation="vertical">
 
 
@@ -15,7 +15,10 @@
   <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?ppBackground"
+    android:layout_marginStart="@dimen/margin_half"
+    android:layout_marginEnd="@dimen/margin_half"
+    android:layout_marginBottom="@dimen/margin_half"
+    android:background="@drawable/bg_liquid_glass_inner_card"
     android:orientation="vertical">
 
     <LinearLayout

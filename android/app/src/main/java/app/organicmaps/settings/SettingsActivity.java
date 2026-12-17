@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -13,7 +12,6 @@ import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceScreen;
 import app.organicmaps.R;
 import app.organicmaps.base.BaseToolbarActivity;
-import app.organicmaps.widget.LiquidGlassHelper;
 
 public class SettingsActivity
     extends BaseToolbarActivity implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
@@ -43,16 +41,6 @@ public class SettingsActivity
   protected void onSafeCreate(@Nullable Bundle savedInstanceState)
   {
     super.onSafeCreate(savedInstanceState);
-
-    final View toolbar = findViewById(R.id.toolbar);
-    if (toolbar != null)
-      LiquidGlassHelper.applyGlassSurface(toolbar, R.drawable.bg_liquid_glass_settings_toolbar,
-          R.drawable.bg_liquid_glass_bar_fallback, 0f, 4f);
-
-    final View container = findViewById(R.id.fragment_container);
-    if (container != null)
-      LiquidGlassHelper.applyGlassSurface(container, R.drawable.bg_liquid_glass_settings_card,
-          R.drawable.bg_liquid_glass_sheet_fallback, 20f, 4f);
 
     if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_OPEN_VOICE_INSTRUCTIONS, false))
       stackFragment(VoiceInstructionsSettingsFragment.class, getString(R.string.pref_tts_enable_title), null);

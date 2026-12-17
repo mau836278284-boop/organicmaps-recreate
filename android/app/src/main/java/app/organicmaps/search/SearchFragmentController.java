@@ -25,10 +25,10 @@ import app.organicmaps.sdk.bookmarks.data.MapObject;
 import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.util.InputUtils;
 import app.organicmaps.util.ThemeUtils;
+import app.organicmaps.widget.LiquidGlassHelper;
 import app.organicmaps.widget.placepage.PlacePageUtils;
 import app.organicmaps.widget.placepage.PlacePageViewModel;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.color.MaterialColors;
 
 public class SearchFragmentController extends Fragment implements SearchFragment.SearchFragmentListener
 {
@@ -206,8 +206,8 @@ public class SearchFragmentController extends Fragment implements SearchFragment
         ThemeUtils.getResource(requireContext(), androidx.appcompat.R.attr.actionBarSize));
 
     float topRadius = getResources().getDimension(R.dimen.bottom_sheet_corner_radius);
-    int surface = MaterialColors.getColor(mSearchPageContainer, com.google.android.material.R.attr.colorSurface);
-    mSearchPageContainer.setBackgroundColor(surface);
+    LiquidGlassHelper.applyGlassSurface(mSearchPageContainer, R.drawable.bg_liquid_glass_sheet,
+        R.drawable.bg_liquid_glass_sheet_fallback, 24f, 12f);
     mSearchPageContainer.setOutlineProvider(new ViewOutlineProvider() {
       @Override
       public void getOutline(@NonNull View view, @NonNull Outline outline)

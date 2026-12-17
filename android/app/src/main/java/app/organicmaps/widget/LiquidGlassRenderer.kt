@@ -40,6 +40,7 @@ internal class LiquidGlassRenderer(
         val rimBandMaxPx: Float = 8f,
         val saturationPct: Float = 118f,
         val adaptiveTint: Boolean = true,
+        val regularStrength: Float = 0.0f,
         val fixedTintColor: Int = Color.TRANSPARENT,
         val glassTintColor: Int = Color.TRANSPARENT,
         val dimAmount: Float = 0.02f,
@@ -74,6 +75,7 @@ internal class LiquidGlassRenderer(
             uniform float  rimBandMax;
             uniform float4 tintColor;
             uniform float  adaptiveTint;
+            uniform float  regularStrength;
             uniform float4 glassTint;
             uniform float  dimAmount;
             uniform float  satFactor;
@@ -161,8 +163,12 @@ internal class LiquidGlassRenderer(
 
                 if (adaptiveTint > 0.5) {
                     float lumT = dot(col, float3(0.2126, 0.7152, 0.0722));
-                    float e = smoothstep(0.35, 0.75, lumT);
-                    col = mix(col, float3(1.0 - e), 0.16 + 0.10 * e);
+                    float e = smoothstep(0.28, 0.72, lumT);
+                    float3 darkFrost = float3(0.24, 0.30, 0.38);
+                    float3 lightFrost = float3(0.95, 0.97, 1.00);
+                    float darkAmt = mix(0.20, 0.32, regularStrength);
+                    float lightAmt = mix(0.16, 0.34, regularStrength);
+                    col = mix(col, mix(darkFrost, lightFrost, e), mix(darkAmt, lightAmt, e));
                 } else {
                     col = mix(col, tintColor.rgb, tintColor.a);
                 }
@@ -353,6 +359,7 @@ internal class LiquidGlassRenderer(
                 Color.alpha(config.fixedTintColor) / 255f,
             )
             sh.setFloatUniform("adaptiveTint", if (config.adaptiveTint) 1f else 0f)
+            sh.setFloatUniform("regularStrength", config.regularStrength)
             sh.setFloatUniform(
                 "glassTint",
                 Color.red(config.glassTintColor) / 255f,

@@ -20,7 +20,8 @@
       <androidx.core.widget.NestedScrollView
         android:id="@+id/placepage"
         style="@style/MwmWidget.BottomSheet.Rounded"
-        android:background="?cardBackground"
+        android:background="@drawable/bg_liquid_glass_sheet"
+        app:backgroundTint="@null"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:elevation="0dp"

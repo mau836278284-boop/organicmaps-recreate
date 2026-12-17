@@ -1,5 +1,6 @@
 package app.organicmaps.settings;
 
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import androidx.annotation.NonNull;
@@ -12,6 +13,7 @@ import androidx.preference.PreferenceFragmentCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import app.organicmaps.R;
 import app.organicmaps.util.WindowInsetUtils.ScrollableContentInsetsListener;
+import app.organicmaps.widget.LiquidGlassHelper;
 
 abstract class BaseXmlSettingsFragment extends PreferenceFragmentCompat
 {
@@ -35,8 +37,14 @@ abstract class BaseXmlSettingsFragment extends PreferenceFragmentCompat
   public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState)
   {
     super.onViewCreated(view, savedInstanceState);
-    view.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.bg_cards));
+    final boolean useFallback = LiquidGlassHelper.isHighContrastOrPowerSave(requireContext());
+    view.setBackgroundColor(useFallback ? ContextCompat.getColor(requireContext(), R.color.bg_cards) : Color.TRANSPARENT);
     RecyclerView recyclerView = getListView();
+    if (!useFallback)
+    {
+      recyclerView.setBackgroundColor(Color.TRANSPARENT);
+      recyclerView.setClipToPadding(false);
+    }
     ViewCompat.setOnApplyWindowInsetsListener(recyclerView, new ScrollableContentInsetsListener(recyclerView));
   }
 

@@ -34,6 +34,7 @@ import app.organicmaps.util.UiUtils;
 import app.organicmaps.util.Utils;
 import app.organicmaps.util.WindowInsetUtils;
 import app.organicmaps.util.WindowInsetUtils.BaselinePaddingInsetsListener;
+import app.organicmaps.widget.LiquidGlassHelper;
 import app.organicmaps.widget.menu.NavMenu;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 
@@ -95,6 +96,15 @@ public class NavigationController implements TrafficManager.TrafficCallback, Nav
     mSpeedView = mTopFrame.findViewById(R.id.nav_speed_limit);
     mSpeedController = new CombinedSpeedViewController(mSpeedView);
     updateCurrentSpeed();
+
+    LiquidGlassHelper.applyGlassSurface(mStreetFrame, R.drawable.bg_liquid_glass_bar,
+        R.drawable.bg_liquid_glass_bar_fallback, 0f, 8f);
+    LiquidGlassHelper.applyGlassSurface(turnFrame, R.drawable.bg_liquid_glass_dock,
+        R.drawable.bg_liquid_glass_dock_fallback, 20f, 8f);
+    LiquidGlassHelper.applyGlassSurface(mNextNextTurnFrame, R.drawable.bg_liquid_glass_dock,
+        R.drawable.bg_liquid_glass_dock_fallback, 16f, 6f);
+    LiquidGlassHelper.applyGlassSurface(mLanesView, R.drawable.bg_liquid_glass_dock,
+        R.drawable.bg_liquid_glass_dock_fallback, 16f, 6f);
 
     // Blank rectangle below the navbar that hides menu content behind it.
     final View navigationBarBackground = mFrame.findViewById(R.id.nav_bottom_sheet_nav_bar);

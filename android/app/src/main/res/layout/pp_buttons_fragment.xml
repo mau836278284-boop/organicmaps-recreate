@@ -4,10 +4,9 @@
   android:id="@+id/pp_buttons_layout"
   android:layout_width="match_parent"
   android:layout_height="wrap_content"
-  android:background="?ppButtonsBackground"
+  android:background="@drawable/bg_liquid_glass_bar"
   android:orientation="horizontal"
   android:layout_gravity="bottom">
-  <include layout="@layout/divider_horizontal" />
   <LinearLayout
     android:id="@+id/container"
     android:layout_width="match_parent"

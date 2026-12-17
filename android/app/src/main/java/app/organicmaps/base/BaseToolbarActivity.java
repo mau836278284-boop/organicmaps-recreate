@@ -1,6 +1,7 @@
 package app.organicmaps.base;
 
 import android.os.Bundle;
+import android.view.View;
 import androidx.annotation.CallSuper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,6 +14,7 @@ import androidx.fragment.app.FragmentManager;
 import app.organicmaps.R;
 import app.organicmaps.util.UiUtils;
 import app.organicmaps.util.WindowInsetUtils.PaddingInsetsListener;
+import app.organicmaps.widget.LiquidGlassHelper;
 
 public abstract class BaseToolbarActivity extends BaseMwmFragmentActivity
 {
@@ -41,7 +43,14 @@ public abstract class BaseToolbarActivity extends BaseMwmFragmentActivity
       displayToolbarAsActionBar();
 
       ViewCompat.setOnApplyWindowInsetsListener(toolbar, PaddingInsetsListener.excludeBottom());
+      LiquidGlassHelper.applyGlassSurface(toolbar, R.drawable.bg_liquid_glass_settings_toolbar,
+          R.drawable.bg_liquid_glass_bar_fallback, 0f, 4f);
     }
+
+    final View container = findViewById(R.id.fragment_container);
+    if (container != null && findViewById(R.id.settings_backdrop) != null)
+      LiquidGlassHelper.applyGlassSurface(container, R.drawable.bg_liquid_glass_settings_card,
+          R.drawable.bg_liquid_glass_sheet_fallback, 20f, 4f);
 
     // After a configuration change (or process death with "Don't keep activities") FragmentManager
     // restores the current fragment automatically, but stackFragment() is not called again - so
