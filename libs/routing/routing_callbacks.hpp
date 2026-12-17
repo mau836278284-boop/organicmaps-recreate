@@ -17,6 +17,7 @@
 namespace routing
 {
 class Route;
+class RouteBase;
 class RoutesResult;
 
 /// Routing possible statuses enumeration.
@@ -78,6 +79,7 @@ using PointCheckCallback = std::function<void(ms::LatLon const &)>;
 using ProgressCallback = std::function<void(float)>;
 using ReadyCallback = std::function<void(RoutesResult const &, RouterResultCode)>;
 using ReadyCallbackOwnership = std::function<void(std::shared_ptr<RoutesResult>, RouterResultCode)>;
+using AlternativeReadyCallback = std::function<void(uint64_t routeId, std::shared_ptr<RouteBase> altRoute)>;
 using RemoveRouteCallback = std::function<void(RouterResultCode)>;
 using RouteCallback = std::function<void(RoutesResult const &)>;
 using ChangeSessionStateCallback = std::function<void(SessionState previous, SessionState current)>;

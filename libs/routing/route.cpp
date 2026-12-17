@@ -110,14 +110,9 @@ m2::PointD RouteBase::GetMidpoint(size_t beginIdx, size_t endIdx) const
 }
 
 template <class DiffFnT>
-std::optional<m2::PointD> RouteBase::FindMaxDiffMidpointImpl(DiffFnT const & isDiff) const
+std::optional<m2::PointD> RouteBase::FindMaxDiffMidpointImpl(DiffFnT const & isDiff, double minDiffFraction) const
 {
   ASSERT(IsValid(), ());
-  // Treat this route as a meaningful alternative only when the *total* geodesic length of segments
-  // it doesn't share with |origin| is at least this fraction of its own total length. Below the
-  // threshold the routes overlap enough that the user wouldn't tell them apart on the map.
-  double constexpr kMinAltDiffFraction = 0.05;
-
   double const totalLenM = m_routeSegments.back().GetDistFromBeginningMeters();
 
   // Single walk that tracks (a) total diff length — the significance signal that decides whether
@@ -166,13 +161,14 @@ std::optional<m2::PointD> RouteBase::FindMaxDiffMidpointImpl(DiffFnT const & isD
   if (inRun)
     closeRun(m_routeSegments.size() - 1);
 
-  if (!haveBest || totalDiffLen < kMinAltDiffFraction * totalLenM)
+  if (!haveBest || totalDiffLen < minDiffFraction * totalLenM)
     return std::nullopt;
 
   return GetMidpoint(bestRunStart, bestRunEnd);
 }
 
-std::optional<m2::PointD> RouteBase::FindMaxDiffMidpoint(std::vector<RouteSegment> const & origin) const
+std::optional<m2::PointD> RouteBase::FindMaxDiffMidpoint(std::vector<RouteSegment> const & origin,
+                                                         double minDiffFraction) const
 {
   // (mwmId, featureId, segmentIdx) tuples of the origin route, direction-normalized so the same
   // edge traversed forward vs reverse is treated as identical. Fake start/end segments are skipped
@@ -191,10 +187,11 @@ std::optional<m2::PointD> RouteBase::FindMaxDiffMidpoint(std::vector<RouteSegmen
   {
     auto const & s = m_routeSegments[i];
     return s.GetSegment().IsRealSegment() && !originFeatures.contains(key(s));
-  });
+  }, minDiffFraction);
 }
 
-std::optional<m2::PointD> RouteBase::FindMaxDiffMidpointByGeometry(std::vector<RouteSegment> const & origin) const
+std::optional<m2::PointD> RouteBase::FindMaxDiffMidpointByGeometry(std::vector<RouteSegment> const & origin,
+                                                                   double minDiffFraction) const
 {
   // A segment diverges when its end junction lies farther than this from every origin junction.
   // For transit the distinguishing edges (subway vs bus) run on different geometry, so proximity to
@@ -213,7 +210,7 @@ std::optional<m2::PointD> RouteBase::FindMaxDiffMidpointByGeometry(std::vector<R
       if (mercator::DistanceOnEarth(p, o) < kSamePointToleranceM)
         return false;
     return true;
-  });
+  }, minDiffFraction);
 }
 
 m2::RectD RouteBase::GetLimitRect() const

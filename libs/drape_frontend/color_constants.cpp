@@ -150,6 +150,15 @@ dp::Color GetColorConstant(ColorConstant const & constant)
 {
   if (IsTransitColor(constant))
     return TransitColors().GetColor(constant);
+  if (!constant.empty() && constant.front() == '#')
+  {
+    auto raw = constant.substr(1);
+    unsigned int rgb = 0;
+    if (raw.size() == 6 && strings::to_uint(raw, rgb, 16))
+      return ToDrapeColor(static_cast<uint32_t>(rgb));
+    if (raw.size() == 8 && strings::to_uint(raw, rgb, 16))
+      return dp::Color::FromARGB(static_cast<uint32_t>(rgb));
+  }
   uint32_t const color = drule::GetCurrentRules().GetColor(constant);
   return ToDrapeColor(color);
 }

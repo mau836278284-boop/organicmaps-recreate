@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string-array name="route_color_main_entries">
+    <item>Ярко-синий (#1886FE)</item>
+    <item>Изумрудно-зеленый (#00A86B)</item>
+    <item>Янтарно-оранжевый (#FF9800)</item>
+    <item>Королевский фиолетовый (#7B1FA2)</item>
+  </string-array>
+  <string-array name="route_color_std_entries">
+    <item>Грифельно-серый (#607D8B)</item>
+    <item>Бирюзовый (#00A86B)</item>
+    <item>Небесно-голубой (#90CAF9)</item>
+    <item>Темно-серый (#455A64)</item>
+  </string-array>
+  <string-array name="route_color_deep_entries">
+    <item>Янтарно-оранжевый (#FF9800)</item>
+    <item>Насыщенный фиолетовый (#7B1FA2)</item>
+    <item>Кораллово-красный (#E91E63)</item>
+    <item>Золотисто-желтый (#FFC107)</item>
+  </string-array>
+  <string-array name="routes_alpha_entries">
+    <item>15% (Едва заметные)</item>
+    <item>30% (Светлые)</item>
+    <item>45% (Оптимально)</item>
+    <item>60% (Умеренно)</item>
+    <item>80% (Четкие)</item>
+    <item>100% (Плотные)</item>
+  </string-array>
+  <string-array name="routes_count_with_zero_entries">
+    <item>Выключено (0)</item>
+    <item>1 маршрут</item>
+    <item>2 маршрута</item>
+    <item>3 маршрута</item>
+    <item>4 маршрута</item>
+    <item>5 маршрутов</item>
+  </string-array>
+  <string-array name="routes_max_eta_entries">
+    <item>+20% максимум</item>
+    <item>+40% максимум</item>
+    <item>+60% максимум (Рекомендуется)</item>
+    <item>+80% максимум</item>
+    <item>+100% максимум (в 2 раза дольше)</item>
+  </string-array>
+</resources>

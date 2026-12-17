@@ -251,6 +251,7 @@ std::vector<RouteWarning> CollectRouteWarnings(std::vector<Segment> const & segm
   uint32_t const barrierRoot = classif().GetTypeByPath({"barrier"});
 
   std::vector<RouteWarning> warnings;
+  warnings.reserve(8);
   for (auto const & [mwmId, vertices] : verticesByMwm)
   {
     covering::AggCovering covering(scales::GetUpperScale());
@@ -341,7 +342,9 @@ IndexRouter::IndexRouter(VehicleType vehicleType, bool loadAltitudes,
   : m_vehicleType(vehicleType)
   , m_loadAltitudes(loadAltitudes)
   , m_name("astar-bidirectional-" + ToString(m_vehicleType))
+  , m_rawDataSource(dataSource)
   , m_dataSource(dataSource, numMwmIds)
+  , m_trafficCache(trafficCache)
   , m_vehicleModelFactory(CreateVehicleModelFactory(m_vehicleType, countryParentNameGetterFn))
   , m_countryFileFn(countryFileFn)
   , m_countryRectFn(countryRectFn)
@@ -403,6 +406,27 @@ void IndexRouter::SwapAltRouteToActive()
   // TransitWorldGraph::CheckLength budgets, so a rebuild with them could find no route at all.
   if (m_vehicleType != VehicleType::Transit)
     m_activeStrategy = OtherStrategy(m_activeStrategy);
+}
+
+void IndexRouter::ResetAdjustCache()
+{
+  m_lastRoute.reset();
+  m_lastFakeEdges.reset();
+  m_lastAltRoute.reset();
+  m_lastAltFakeEdges.reset();
+  m_activeStrategy = RoadRoutingStrategy::Normal;
+}
+
+std::unique_ptr<IRouter> IndexRouter::CloneForAlternative(AltTaskSpec const & spec) const
+{
+  auto worker = std::make_unique<IndexRouter>(m_vehicleType, m_loadAltitudes, m_countryParentNameGetterFn,
+                                              m_countryFileFn, m_countryRectFn, m_numMwmIds, m_numMwmTree,
+                                              m_trafficCache, m_rawDataSource);
+  worker->m_activeStrategy = spec.m_strategy;
+  worker->m_currentTimeGetter = m_currentTimeGetter;
+  worker->m_estimator->SetTransitAltFactors(spec.m_transitWalkFactor, spec.m_transitBoardingPenaltyS);
+  worker->m_estimator->SetFeaturePenalties(spec.m_penalties);
+  return worker;
 }
 
 bool IndexRouter::FindClosestProjectionToRoad(m2::PointD const & point, m2::PointD const & direction, double radius,
@@ -754,7 +778,9 @@ RouterResultCode IndexRouter::DoCalculateRoute(Checkpoints const & checkpoints, 
   ConnectCheckpointsOnGuidesToOsm(checkpoints.GetPoints(), *graph);
 
   size_t subrouteSegmentsBegin = 0;
+  size_t const subroutesCount = checkpoints.GetNumSubroutes();
   std::vector<Route::SubrouteAttrs> subroutes;
+  subroutes.reserve(subroutesCount);
   PushPassedSubroutes(checkpoints, subroutes);
 
   std::unique_ptr<IndexGraphStarter> starter;
@@ -763,7 +789,6 @@ RouterResultCode IndexRouter::DoCalculateRoute(Checkpoints const & checkpoints, 
   double const checkpointsLength = checkpoints.GetSummaryLengthBetweenPointsMeters();
 
   PointsOnEdgesSnapping snapping(*this, *graph);
-  size_t const subroutesCount = checkpoints.GetNumSubroutes();
   for (size_t i = checkpoints.GetPassedIdx(); i < subroutesCount; ++i)
   {
     auto const & startCheckpoint = checkpoints.GetPoint(i);

@@ -176,6 +176,7 @@ EdgeEstimator::EdgeEstimator(double maxWeightSpeedKMpH, double distanceBiasCapSp
                              SpeedKMpH const & offroadSpeedKMpH, DataSource * /*dataSourcePtr*/,
                              std::shared_ptr<NumMwmIds> /*numMwmIds*/)
   : m_maxWeightSpeedMpS(KmphToMps(maxWeightSpeedKMpH))
+  , m_invMaxWeightSpeedMpS(1.0 / m_maxWeightSpeedMpS)
   , m_distanceBiasSecPerM(1.0 / KmphToMps(distanceBiasCapSpeedKMpH))
   , m_offroadSpeedKMpH(offroadSpeedKMpH)
 //, m_dataSourcePtr(dataSourcePtr)
@@ -215,7 +216,7 @@ double EdgeEstimator::CalcHeuristic(ms::LatLon const & from, ms::LatLon const & 
   // models (see the declaration).
   bool const tight = tightAllowed && m_tightHeuristicAllowed && m_strategy == RoadRoutingStrategy::DistanceBiased;
   double const distanceM = ms::DistanceOnEarth(from, to);
-  return tight ? (distanceM * m_distanceBiasSecPerM) : (distanceM / m_maxWeightSpeedMpS);
+  return distanceM * (tight ? m_distanceBiasSecPerM : m_invMaxWeightSpeedMpS);
 }
 
 double EdgeEstimator::ComputeDefaultLeapWeightSpeed() const
@@ -324,7 +325,7 @@ public:
     if (purpose == Purpose::Weight)
       weight *= GetTransitWalkWeightFactor();
 
-    return ApplyStrategy(purpose, weight, distanceM);
+    return ApplyStrategy(purpose, weight, distanceM, segment);
   }
 
 private:
@@ -390,7 +391,7 @@ public:
       return std::min(speedMpS, GetMaxWeightSpeedMpS());
     });
 
-    return ApplyStrategy(purpose, weight, distanceM);
+    return ApplyStrategy(purpose, weight, distanceM, segment);
   }
 
 private:
@@ -488,7 +489,7 @@ double CarEstimator::CalcSegmentWeight(Segment const & segment, RoadGeometry con
     }
   }
 
-  return ApplyStrategy(purpose, result, distanceM);
+  return ApplyStrategy(purpose, result, distanceM, segment);
 }
 
 // EdgeEstimator -----------------------------------------------------------------------------------

@@ -10,7 +10,10 @@
 #include "geometry/latlon.hpp"
 #include "geometry/point_with_altitude.hpp"
 
+#include "3party/skarupke/bytell_hash_map.hpp"
+
 #include <algorithm>
+#include <cstdint>
 #include <memory>
 #include <optional>
 
@@ -29,6 +32,17 @@ public:
     Weight,
     ETA
   };
+
+  using FeaturePenaltyMap = ska::bytell_hash_map<uint64_t, double>;
+  static uint64_t MakeFeatureKey(NumMwmId mwmId, uint32_t featureId)
+  {
+    return (static_cast<uint64_t>(mwmId) << 32) | featureId;
+  }
+
+  void SetFeaturePenalties(std::shared_ptr<FeaturePenaltyMap const> penalties)
+  {
+    m_featurePenalties = std::move(penalties);
+  }
 
   EdgeEstimator(double maxWeightSpeedKMpH, double distanceBiasCapSpeedKMpH, SpeedKMpH const & offroadSpeedKMpH,
                 DataSource * dataSourcePtr = nullptr, std::shared_ptr<NumMwmIds> numMwmIds = nullptr);
@@ -111,15 +125,26 @@ public:
 protected:
   /// Applies RoadRoutingStrategy::DistanceBiased to a Normal |weight|: roads not slower than the cap tie by
   /// pure distance, slower ones keep their full cost. No-op for Purpose::ETA and RoadRoutingStrategy::Normal.
-  double ApplyStrategy(Purpose purpose, double weight, double distanceM) const
+  /// Also applies optional per-feature alternative-route penalties (>= 1.0) for Purpose::Weight only.
+  double ApplyStrategy(Purpose purpose, double weight, double distanceM, Segment const & segment = Segment()) const
   {
-    if (purpose == Purpose::Weight && m_strategy == RoadRoutingStrategy::DistanceBiased)
-      return std::max(weight, distanceM * m_distanceBiasSecPerM);
+    if (purpose == Purpose::Weight)
+    {
+      if (m_strategy == RoadRoutingStrategy::DistanceBiased)
+        weight = std::max(weight, distanceM * m_distanceBiasSecPerM);
+      if (m_featurePenalties && segment.IsRealSegment())
+      {
+        auto const it = m_featurePenalties->find(MakeFeatureKey(segment.GetMwmId(), segment.GetFeatureId()));
+        if (it != m_featurePenalties->end())
+          weight *= it->second;
+      }
+    }
     return weight;
   }
 
 private:
   double const m_maxWeightSpeedMpS;
+  double const m_invMaxWeightSpeedMpS;
   double const m_distanceBiasSecPerM;
   SpeedKMpH const m_offroadSpeedKMpH;
   RoadRoutingStrategy m_strategy = RoadRoutingStrategy::Normal;
@@ -127,6 +152,7 @@ private:
   double m_transitWalkWeightFactor = 1.0;
   double m_transitAltBoardingPenaltyS = 0.0;
   ServiceEndings m_serviceEndings;
+  std::shared_ptr<FeaturePenaltyMap const> m_featurePenalties;
 
   // DataSource * m_dataSourcePtr;
   // std::shared_ptr<NumMwmIds> m_numMwmIds;

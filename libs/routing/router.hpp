@@ -1,7 +1,9 @@
 #pragma once
 
 #include "routing/checkpoints.hpp"
+#include "routing/edge_estimator.hpp"
 #include "routing/road_graph.hpp"
+#include "routing/route.hpp"
 #include "routing/router_delegate.hpp"
 #include "routing/routing_callbacks.hpp"
 
@@ -9,6 +11,7 @@
 
 #include <functional>
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -44,6 +47,15 @@ std::string ToString(RouterType type);
 /// Returns the fallback for unknown identifiers.
 RouterType FromString(std::string const & str, RouterType fallback = RouterType::Vehicle);
 std::string DebugPrint(RouterType type);
+
+struct AltTaskSpec
+{
+  RouteBase::RouteKind m_kind = RouteBase::RouteKind::StandardAlt;
+  RoadRoutingStrategy m_strategy = RoadRoutingStrategy::Normal;
+  double m_transitWalkFactor = 1.0;
+  double m_transitBoardingPenaltyS = 0.0;
+  std::shared_ptr<EdgeEstimator::FeaturePenaltyMap const> m_penalties;
+};
 
 class IRouter
 {
@@ -86,6 +98,12 @@ public:
   /// picks an alternative variant so subsequent adjustments and full rebuilds (off-route rebuilds)
   /// keep the selected variant rather than the original primary. Default: no-op.
   virtual void SwapAltRouteToActive() {}
+
+  virtual void ResetAdjustCache() {}
+  virtual bool SupportsBackgroundAlternatives() const { return false; }
+  virtual VehicleType GetVehicleTypeForAlternatives() const { return VehicleType::Count; }
+  virtual RoadRoutingStrategy GetActiveStrategy() const { return RoadRoutingStrategy::Normal; }
+  virtual std::unique_ptr<IRouter> CloneForAlternative(AltTaskSpec const & /* spec */) const { return nullptr; }
 };
 
 }  // namespace routing

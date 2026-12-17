@@ -22,4 +22,86 @@
     <item>@drawable/route_point_19</item>
     <item>@drawable/route_point_20</item>
   </integer-array>
+  <string-array name="route_color_main_entries">
+    <item>Electric Blue (#1886FE)</item>
+    <item>Emerald Green (#00A86B)</item>
+    <item>Amber Orange (#FF9800)</item>
+    <item>Royal Purple (#7B1FA2)</item>
+  </string-array>
+  <string-array name="route_color_main_values">
+    <item>#1886FE</item>
+    <item>#00A86B</item>
+    <item>#FF9800</item>
+    <item>#7B1FA2</item>
+  </string-array>
+  <string-array name="route_color_std_entries">
+    <item>Slate Gray (#607D8B)</item>
+    <item>Teal Green (#00A86B)</item>
+    <item>Sky Blue (#90CAF9)</item>
+    <item>Dark Slate (#455A64)</item>
+  </string-array>
+  <string-array name="route_color_std_values">
+    <item>#607D8B</item>
+    <item>#00A86B</item>
+    <item>#90CAF9</item>
+    <item>#455A64</item>
+  </string-array>
+  <string-array name="route_color_deep_entries">
+    <item>Amber Orange (#FF9800)</item>
+    <item>Vibrant Purple (#7B1FA2)</item>
+    <item>Coral Red (#E91E63)</item>
+    <item>Golden Yellow (#FFC107)</item>
+  </string-array>
+  <string-array name="route_color_deep_values">
+    <item>#FF9800</item>
+    <item>#7B1FA2</item>
+    <item>#E91E63</item>
+    <item>#FFC107</item>
+  </string-array>
+  <string-array name="routes_alpha_entries">
+    <item>15% (Subtle)</item>
+    <item>30% (Light)</item>
+    <item>45% (Balanced)</item>
+    <item>60% (Medium)</item>
+    <item>80% (Clear)</item>
+    <item>100% (Solid)</item>
+  </string-array>
+  <string-array name="routes_alpha_values">
+    <item>15</item>
+    <item>30</item>
+    <item>45</item>
+    <item>60</item>
+    <item>80</item>
+    <item>100</item>
+  </string-array>
+  <string-array name="routes_count_with_zero_entries">
+    <item>Disabled (0)</item>
+    <item>1 route</item>
+    <item>2 routes</item>
+    <item>3 routes</item>
+    <item>4 routes</item>
+    <item>5 routes</item>
+  </string-array>
+  <string-array name="routes_count_with_zero_values">
+    <item>0</item>
+    <item>1</item>
+    <item>2</item>
+    <item>3</item>
+    <item>4</item>
+    <item>5</item>
+  </string-array>
+  <string-array name="routes_max_eta_entries">
+    <item>+20% max</item>
+    <item>+40% max</item>
+    <item>+60% max (Recommended)</item>
+    <item>+80% max</item>
+    <item>+100% max (2x time)</item>
+  </string-array>
+  <string-array name="routes_max_eta_values">
+    <item>1.2</item>
+    <item>1.4</item>
+    <item>1.6</item>
+    <item>1.8</item>
+    <item>2.0</item>
+  </string-array>
 </resources>

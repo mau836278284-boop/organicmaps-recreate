@@ -9,12 +9,15 @@
 
 #include "base/thread.hpp"
 
+#include <atomic>
 #include <condition_variable>
 #include <memory>
 #include <mutex>
 #include <optional>
 #include <set>
 #include <string>
+#include <thread>
+#include <vector>
 
 namespace routing
 {
@@ -53,7 +56,8 @@ public:
                       NeedMoreMapsCallback const & needMoreMapsCallback,
                       RemoveRouteCallback const & removeRouteCallback, ProgressCallback const & progressCallback,
                       uint32_t timeoutSec = RouterDelegate::kNoTimeout,
-                      std::optional<RoutingOptions> routingOptions = std::nullopt);
+                      std::optional<RoutingOptions> routingOptions = std::nullopt,
+                      AlternativeReadyCallback const & altReadyCallback = nullptr);
 
   void SetGuidesTracks(GuidesTracks && guides);
   /// Interrupt routing and clear buffers
@@ -61,6 +65,7 @@ public:
   /// Forward to the underlying IRouter. See IRouter::SwapAltRouteToActive.
   /// Refuses pending/running calculations and result IDs that do not match the cached adjustment state.
   bool SwapAltRouteToActive(uint64_t routesId);
+  void ResetAdjustCache();
 
   bool FindClosestProjectionToRoad(m2::PointD const & point, m2::PointD const & direction, double radius,
                                    EdgeProj & proj);
@@ -78,15 +83,17 @@ private:
   class RouterDelegateProxy : public std::enable_shared_from_this<RouterDelegateProxy>
   {
   public:
-    RouterDelegateProxy(ReadyCallbackOwnership const & onReady, NeedMoreMapsCallback const & onNeedMoreMaps,
-                        RemoveRouteCallback const & onRemoveRoute, PointCheckCallback const & onPointCheck,
-                        ProgressCallback const & onProgress, uint32_t timeoutSec,
-                        std::optional<RoutingOptions> routingOptions);
+    RouterDelegateProxy(ReadyCallbackOwnership const & onReady, AlternativeReadyCallback const & onAltReady,
+                        NeedMoreMapsCallback const & onNeedMoreMaps, RemoveRouteCallback const & onRemoveRoute,
+                        PointCheckCallback const & onPointCheck, ProgressCallback const & onProgress,
+                        uint32_t timeoutSec, std::optional<RoutingOptions> routingOptions);
 
     void OnReady(std::shared_ptr<RoutesResult> result, RouterResultCode resultCode);
+    void OnAlternativeReady(uint64_t routeId, std::shared_ptr<RouteBase> altRoute);
     void OnNeedMoreMaps(uint64_t routeId, std::set<std::string> const & absentCounties);
     void OnRemoveRoute(RouterResultCode resultCode);
     void Cancel();
+    bool IsCancelled();
 
     RouterDelegate const & GetDelegate() const { return m_delegate; }
 
@@ -96,6 +103,7 @@ private:
 
     std::mutex m_guard;
     ReadyCallbackOwnership const m_onReadyOwnership;
+    AlternativeReadyCallback const m_onAltReady;
     // |m_onNeedMoreMaps| may be called after |m_onReadyOwnership| if
     // - it's possible to build route only if to load some maps
     // - there's a faster route, but it's necessary to load some more maps to build it
@@ -105,6 +113,25 @@ private:
     ProgressCallback const m_onProgress;
     RouterDelegate m_delegate;
   };
+
+  struct AlternativeBatch
+  {
+    base::Cancellable m_cancellable;
+    std::mutex m_mutex;
+    std::vector<RouteBase> m_accepted;
+    std::vector<uint64_t> m_acceptedFeatureKeys;
+    size_t m_stdAccepted = 0;
+    size_t m_deepAccepted = 0;
+    std::vector<std::shared_ptr<RouterDelegate>> m_workerDelegates;
+    std::vector<std::thread> m_workers;
+  };
+
+  void CancelAltBatchesLocked(std::vector<std::shared_ptr<AlternativeBatch>> & toJoin);
+  static void JoinAltBatches(std::vector<std::shared_ptr<AlternativeBatch>> & batches);
+  void StartAlternativeBatch(uint64_t routeId, Checkpoints const & checkpoints, m2::PointD const & startDirection,
+                             GuidesTracks const & guides, std::optional<RoutingOptions> const & routingOptions,
+                             std::shared_ptr<IRouter> const & router, RouteBase const & mainRoute,
+                             std::shared_ptr<RouterDelegateProxy> const & delegateProxy);
 
 private:
   std::mutex m_guard;
@@ -131,6 +158,8 @@ private:
   std::shared_ptr<RouterDelegateProxy> m_delegateProxy;
   std::shared_ptr<AbsentRegionsFinder> m_absentRegionsFinder;
   std::shared_ptr<IRouter> m_router;
+  std::shared_ptr<AlternativeBatch> m_altBatch;
+  std::vector<std::shared_ptr<AlternativeBatch>> m_retiredBatches;
 
   PointCheckCallback const m_pointCheckCallback;
   uint64_t m_routeCounter = 0;

@@ -90,6 +90,11 @@ public:
                                    EdgeProj & proj) override;
 
   void SwapAltRouteToActive() override;
+  void ResetAdjustCache() override;
+  bool SupportsBackgroundAlternatives() const override { return true; }
+  VehicleType GetVehicleTypeForAlternatives() const override { return m_vehicleType; }
+  RoadRoutingStrategy GetActiveStrategy() const override { return m_activeStrategy; }
+  std::unique_ptr<IRouter> CloneForAlternative(AltTaskSpec const & spec) const override;
 
   bool GetBestOutgoingEdges(m2::PointD const & checkpoint, WorldGraph & graph, std::vector<Edge> & edges);
 
@@ -282,7 +287,9 @@ private:
   VehicleType m_vehicleType;
   bool m_loadAltitudes;
   std::string const m_name;
+  DataSource & m_rawDataSource;
   MwmDataSource m_dataSource;
+  traffic::TrafficCache const & m_trafficCache;
   std::shared_ptr<VehicleModelFactoryInterface> m_vehicleModelFactory;
 
   TCountryFileFn const m_countryFileFn;

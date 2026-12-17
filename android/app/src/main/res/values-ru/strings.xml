@@ -987,4 +987,20 @@
     <string name="navigate_track_finish">Конец трека</string>
     <!-- Error when the selected connected track section has no geometry left in the requested direction. -->
     <string name="track_no_remaining_geometry">В этом направлении трека больше нет. Выберите другую точку.</string>
+    <string name="pref_main_route_color_title">Цвет основного маршрута</string>
+    <string name="pref_main_route_color_summary">Цвет активной линии ведения</string>
+    <string name="pref_alt_route_alpha_title">Прозрачность альтернатив</string>
+    <string name="pref_alt_route_alpha_summary">Степень непрозрачности линий</string>
+    <string name="pref_category_std_routes">Стандартные альтернативные маршруты</string>
+    <string name="pref_std_routes_count_title">Количество стандартных маршрутов</string>
+    <string name="pref_std_routes_count_summary">Прямые оптимальные альтернативы (0 — выключить)</string>
+    <string name="pref_std_route_color_title">Цвет стандартных маршрутов</string>
+    <string name="pref_std_route_color_summary">Цвет линий стандартных альтернатив</string>
+    <string name="pref_category_deep_routes">Глубокие объезды (альтернативные пути)</string>
+    <string name="pref_deep_routes_count_title">Количество глубоких объездов</string>
+    <string name="pref_deep_routes_count_summary">Параллельные улицы и объезды (0 — выключить)</string>
+    <string name="pref_deep_route_color_title">Цвет глубоких объездов</string>
+    <string name="pref_deep_route_color_summary">Цвет линий глубоких объездов</string>
+    <string name="pref_deep_routes_max_eta_title">Допустимое удлинение времени</string>
+    <string name="pref_deep_routes_max_eta_summary">Максимальный порог перепробега по времени</string>
 </resources>

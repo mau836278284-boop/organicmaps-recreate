@@ -293,6 +293,16 @@ public:
 
   RouteBase() = default;
 
+  enum class RouteKind : uint8_t
+  {
+    Main = 0,
+    StandardAlt,
+    DeepDetour
+  };
+
+  void SetRouteKind(RouteKind kind) { m_routeKind = kind; }
+  RouteKind GetRouteKind() const { return m_routeKind; }
+
   void SetRoadRoutingPreferences(RoadRoutingPreferences const & preferences) { m_roadRoutingPreferences = preferences; }
   std::optional<RoadRoutingPreferences> const & GetRoadRoutingPreferences() const { return m_roadRoutingPreferences; }
 
@@ -314,12 +324,14 @@ public:
   /// \returns The midpoint of the longest divergence span — used to place the ETA balloon
   /// where the alt actually differs from |origin| — or nullopt if the route fails the threshold (equal).
   /// Diff is measured by real road-segment feature identity (suitable for road vehicles).
-  std::optional<m2::PointD> FindMaxDiffMidpoint(std::vector<RouteSegment> const & origin) const;
+  std::optional<m2::PointD> FindMaxDiffMidpoint(std::vector<RouteSegment> const & origin,
+                                                double minDiffFraction = 0.05) const;
 
   /// \brief Same as FindMaxDiffMidpoint but measures the diff by junction geometry instead of
   /// feature identity. Used for transit, where the routes are distinguished by fake transit
   /// (subway/bus) segments that carry no meaningful, reload-stable feature id.
-  std::optional<m2::PointD> FindMaxDiffMidpointByGeometry(std::vector<RouteSegment> const & origin) const;
+  std::optional<m2::PointD> FindMaxDiffMidpointByGeometry(std::vector<RouteSegment> const & origin,
+                                                          double minDiffFraction = 0.05) const;
 
   /// \brief Polyline midpoint of segments [beginIdx, endIdx] interpolated to half their geodesic
   /// length. The 0-based indexing is into m_routeSegments; the previous "junction" of segment 0
@@ -404,7 +416,7 @@ protected:
   // Shared core of FindMaxDiffMidpoint*: |isDiff(i)| flags m_routeSegments[i] as diverging from the
   // origin route. Tracks total diff length (significance gate) and the longest diff run (balloon pivot).
   template <class DiffFnT>
-  std::optional<m2::PointD> FindMaxDiffMidpointImpl(DiffFnT const & isDiff) const;
+  std::optional<m2::PointD> FindMaxDiffMidpointImpl(DiffFnT const & isDiff, double minDiffFraction) const;
 
   std::vector<RouteSegment> m_routeSegments;
   // True if every segment's end junction has a valid altitude.
@@ -424,6 +436,7 @@ protected:
 
   // Pivot for the alternative-route ETA balloon — midpoint of the longest segment span.
   std::optional<m2::PointD> m_diffMidpoint;
+  RouteKind m_routeKind = RouteKind::Main;
 };
 
 /// \brief A RouteBase that the user is actively following: adds the matched position on the polyline,

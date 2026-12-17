@@ -972,4 +972,20 @@
     <string name="navigate_track_finish">Track Finish</string>
     <!-- Error when the selected connected track section has no geometry left in the requested direction. -->
     <string name="track_no_remaining_geometry">No track remains in this direction. Select another point.</string>
+    <string name="pref_main_route_color_title">Main Route Color</string>
+    <string name="pref_main_route_color_summary">Color of the active followed route</string>
+    <string name="pref_alt_route_alpha_title">Alternative Routes Transparency</string>
+    <string name="pref_alt_route_alpha_summary">Visual opacity of alternative route lines</string>
+    <string name="pref_category_std_routes">Standard Alternative Routes</string>
+    <string name="pref_std_routes_count_title">Standard Routes Count</string>
+    <string name="pref_std_routes_count_summary">Direct optimal alternatives (0 to disable)</string>
+    <string name="pref_std_route_color_title">Standard Routes Color</string>
+    <string name="pref_std_route_color_summary">Color of standard alternative lines</string>
+    <string name="pref_category_deep_routes">Deep Detour / Alternative Routes</string>
+    <string name="pref_deep_routes_count_title">Deep Detours Count</string>
+    <string name="pref_deep_routes_count_summary">Parallel streets &amp; bypasses (0 to disable)</string>
+    <string name="pref_deep_route_color_title">Deep Detours Color</string>
+    <string name="pref_deep_route_color_summary">Color of deep alternative detour lines</string>
+    <string name="pref_deep_routes_max_eta_title">Deep Detour Max Extra Time</string>
+    <string name="pref_deep_routes_max_eta_summary">Maximum allowed detour ETA increase</string>
 </resources>

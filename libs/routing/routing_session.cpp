@@ -109,7 +109,8 @@ void RoutingSession::RebuildRoute(m2::PointD const & startPoint, ReadyCallback c
   {
     AssignRoute(result, code);
     readyCallback(result ? *result : RoutesResult{}, code);
-  }, needMoreMapsCallback, removeRouteCallback, m_progressCallback, timeoutSec, options);
+  }, needMoreMapsCallback, removeRouteCallback, m_progressCallback, timeoutSec, options,
+  [this](uint64_t routeId, std::shared_ptr<RouteBase> altRoute) { OnAlternativeReady(routeId, altRoute); });
 }
 
 m2::PointD RoutingSession::GetEndPoint() const
@@ -649,9 +650,11 @@ bool RoutingSession::SwapActiveAlternative(size_t idx)
   if (!m_lastResult || idx >= m_lastResult->m_routes.size() || idx == m_lastResult->m_activeIdx)
     return false;
 
-  // Validate the cache generation before changing the GUI-owned selection.
-  if (!m_router || !m_router->SwapAltRouteToActive(m_lastResult->m_routesId))
-    return false;
+  if (m_router)
+  {
+    if (idx != 1 || m_lastResult->m_routes.size() != 2 || !m_router->SwapAltRouteToActive(m_lastResult->m_routesId))
+      m_router->ResetAdjustCache();
+  }
 
   m_lastResult->m_activeIdx = idx;
   // Promote the newly-active RouteBase to a followed Route, preserving the session's routing settings.
@@ -814,6 +817,34 @@ void RoutingSession::SetRoutingCallbacks(ReadyCallback const & buildReadyCallbac
   m_rebuildReadyCallback = rebuildReadyCallback;
   m_needMoreMapsCallback = needMoreMapsCallback;
   m_removeRouteCallback = removeRouteCallback;
+}
+
+void RoutingSession::SetAlternativeReadyCallback(AlternativeAddedCallback const & callback)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  m_alternativeReadyCallback = callback;
+}
+
+void RoutingSession::OnAlternativeReady(uint64_t routeId, std::shared_ptr<RouteBase> const & alt)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (m_isFollowing || !m_lastResult || m_lastResult->m_routesId != routeId || !alt || !alt->IsValid())
+    return;
+
+  bool const isTransit = m_lastResult->m_routerName.find("transit") != std::string::npos ||
+                         m_lastResult->m_routerName.find("Transit") != std::string::npos;
+
+  if (!m_lastResult->GetActive().GetDiffMidpoint())
+  {
+    auto const activeDiff = isTransit ? m_lastResult->GetActive().FindMaxDiffMidpointByGeometry(alt->GetRouteSegments())
+                                      : m_lastResult->GetActive().FindMaxDiffMidpoint(alt->GetRouteSegments());
+    if (activeDiff)
+      m_lastResult->GetActive().SetDiffMidpoint(*activeDiff);
+  }
+
+  m_lastResult->m_routes.push_back(*alt);
+  if (m_alternativeReadyCallback)
+    m_alternativeReadyCallback(*m_lastResult, m_lastResult->m_routes.size() - 1);
 }
 
 void RoutingSession::SetSpeedCamShowCallback(SpeedCameraShowCallback && callback)

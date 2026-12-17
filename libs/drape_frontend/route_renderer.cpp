@@ -516,11 +516,14 @@ void RouteRenderer::RenderSubroute(ref_ptr<dp::GraphicsContext> context, ref_ptr
   else
   {
     params.m_outlineColor = glsl::ToVec4(df::GetColorConstant(style.m_outlineColor));
+    params.m_outlineColor.a *= subrouteInfo.m_subroute->m_alphaMul;
   }
   params.m_fakeBorders =
       glsl::vec2(subrouteData->m_subroute->m_headFakeDistance, subrouteData->m_subroute->m_tailFakeDistance);
   params.m_fakeColor = glsl::ToVec4(df::GetColorConstant(kRouteFakeColor));
+  params.m_fakeColor.a *= subrouteInfo.m_subroute->m_alphaMul;
   params.m_fakeOutlineColor = glsl::ToVec4(df::GetColorConstant(kRouteFakeOutlineColor));
+  params.m_fakeOutlineColor.a *= subrouteInfo.m_subroute->m_alphaMul;
 
   ref_ptr<dp::GpuProgram> prg =
       mng->GetProgram(style.m_pattern.m_isDashed ? gpu::Program::RouteDash : gpu::Program::Route);

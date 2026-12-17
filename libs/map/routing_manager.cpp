@@ -30,6 +30,7 @@
 #include "platform/distance.hpp"
 #include "platform/duration.hpp"
 #include "platform/platform.hpp"
+#include "platform/settings.hpp"
 
 #include "geometry/algorithm.hpp"
 #include "geometry/mercator.hpp"
@@ -373,6 +374,9 @@ RoutingManager::RoutingManager(Callbacks && callbacks, Delegate & delegate)
   { OnRebuildRouteReady(result, code); }, [this](uint64_t routeId, storage::CountriesSet const & absentCountries)
   { OnNeedMoreMaps(routeId, absentCountries); }, [this](RouterResultCode code) { OnRemoveRoute(code); });
 
+  m_routingSession.SetAlternativeReadyCallback(
+      [this](RoutesResult const & result, size_t newAltIdx) { OnAlternativeRouteAdded(result, newAltIdx); });
+
   m_routingSession.SetChangeSessionStateCallback([this](SessionState, SessionState state)
   {
     if (state == SessionState::RouteBuilding || state == SessionState::RouteRebuilding)
@@ -490,6 +494,33 @@ void RoutingManager::OnRebuildRouteReady(RoutesResult const & result, RouterResu
 
   auto const hasWarnings = InsertRoute(result);
   CallRouteBuilded(hasWarnings ? RouterResultCode::HasWarnings : code, storage::CountriesSet());
+}
+
+void RoutingManager::OnAlternativeRouteAdded(RoutesResult const & result, size_t newAltIdx)
+{
+  if (!m_drapeEngine || m_routingSession.IsFollowing() || newAltIdx >= result.m_routes.size() ||
+      newAltIdx == result.m_activeIdx)
+  {
+    return;
+  }
+
+  RoadWarningsCollection roadWarnings;
+  bool const isTransitRoute = (GetRenderRouterType() == RouterType::Transit);
+  std::shared_ptr<TransitRouteDisplay> altDisplay;
+  if (isTransitRoute)
+  {
+    altDisplay = std::make_shared<TransitRouteDisplay>(
+        *m_transitReadManager, [this](routing::NumMwmId numMwmId) { return GetMwmId(numMwmId); },
+        m_callbacks.m_stringsBundleGetter, m_bmManager, m_transitSymbolSizes);
+  }
+
+  InsertSingleRoute(result.m_routes[newAltIdx], false /* isActive */, 0.0 /* depthOffset */, altDisplay, roadWarnings);
+
+  if (!roadWarnings.empty())
+    CreateRoadWarningMarks(std::move(roadWarnings));
+
+  if (GetRenderRouterType() != RouterType::Ruler && result.m_routes.size() >= 2)
+    CreateRouteAltMarks(result);
 }
 
 void RoutingManager::OnNeedMoreMaps(uint64_t routeId, storage::CountriesSet const & absentCountries)
@@ -712,9 +743,25 @@ void RoutingManager::CreateRoadWarningMarks(RoadWarningsCollection && roadWarnin
 
 namespace
 {
-// Multiplier applied to the alpha channel of subroute colors for alternative (non-active) routes.
-float constexpr kAlternativeRouteAlphaMul = 0.5f;
+// Default fallback multiplier applied to the alpha channel of subroute colors for alternative routes.
+float constexpr kAlternativeRouteAlphaMul = 0.45f;
 
+std::string ReadColorSetting(std::string_view key, std::string_view fallback)
+{
+  std::string val;
+  if (settings::Get(key, val) && !val.empty() && val.front() == '#')
+    return val;
+  return std::string(fallback);
+}
+
+float ReadAltAlphaSetting()
+{
+  std::string raw;
+  int pct = 45;
+  if (settings::Get("pref_routes_alpha", raw) && strings::to_int(raw, pct))
+    return static_cast<float>(std::clamp(pct, 10, 100)) / 100.0f;
+  return kAlternativeRouteAlphaMul;
+}
 }  // namespace
 
 void RoutingManager::CreateRouteAltMarks(routing::RoutesResult const & result)
@@ -766,6 +813,7 @@ void RoutingManager::CreateRouteAltMarks(routing::RoutesResult const & result)
     avgY /= static_cast<double>(infos.size());
 
     auto es = m_bmManager->GetEditSession();
+    es.ClearGroup(UserMark::Type::ROUTE_ALT);
     for (auto const & info : infos)
     {
       auto mark = es.CreateUserMark<RouteAltMark>(info.m_pt);
@@ -865,9 +913,21 @@ void RoutingManager::InsertSingleRoute(RouteBase const & route, bool isActive, d
   if (!route.IsValid())
     return;
 
-  float const alphaMul = isActive ? 1.0f : kAlternativeRouteAlphaMul;
+  float const alphaMul = isActive ? 1.0f : ReadAltAlphaSetting();
   auto const renderRouterType = GetRenderRouterType();
   bool const isGeometric = renderRouterType == RouterType::Ruler || route.IsTrack();
+
+  std::string const mainColor = ReadColorSetting("pref_main_route_color", "#1886FE");
+  bool hasCustomMainColor = false;
+  {
+    std::string rawMain;
+    hasCustomMainColor = settings::Get("pref_main_route_color", rawMain) && !rawMain.empty() && rawMain != "#1886FE";
+  }
+  std::string const altColor =
+      (route.GetRouteKind() == RouteBase::RouteKind::DeepDetour)
+          ? ReadColorSetting("pref_deep_route_color", "#FF9800")
+          : ReadColorSetting("pref_std_route_color", "#607D8B");
+  df::RoutePattern const altDashPattern(8.0, 4.0);
 
   std::vector<RouteSegment> segments;
   auto const subroutesCount = route.GetSubrouteCount();
@@ -885,17 +945,21 @@ void RoutingManager::InsertSingleRoute(RouteBase const & route, bool isActive, d
     if (!subroute)
       continue;
     subroute->m_alphaMul = alphaMul;
+    subroute->m_isAlternative = !isActive;
     switch (renderRouterType)
     {
     case RouterType::Vehicle:
     {
       subroute->m_routeType = df::RouteType::Car;
-      subroute->AddStyle(df::SubrouteStyle(df::kRouteColor, df::kRouteOutlineColor));
-      // Skip traffic colors on alternatives — keep them visually muted and easy to distinguish.
       if (isActive)
       {
+        subroute->AddStyle(df::SubrouteStyle(mainColor, df::kRouteOutlineColor));
         FillTrafficForRendering(segments, subroute->m_traffic);
         FillTurnsDistancesForRendering(segments, subroute->m_baseDistance, subroute->m_turns);
+      }
+      else
+      {
+        subroute->AddStyle(df::SubrouteStyle(altColor, altDashPattern));
       }
       break;
     }
@@ -904,18 +968,31 @@ void RoutingManager::InsertSingleRoute(RouteBase const & route, bool isActive, d
       subroute->m_routeType = df::RouteType::Transit;
       if (!transitRouteDisplay->ProcessSubroute(segments, *subroute.get()))
         continue;
+      if (!isActive)
+      {
+        for (auto & s : subroute->m_style)
+        {
+          s.m_color = altColor;
+          s.m_outlineColor = altColor;
+          s.m_pattern = altDashPattern;
+        }
+      }
       break;
     }
     case RouterType::Pedestrian:
     {
       subroute->m_routeType = df::RouteType::Pedestrian;
-      subroute->AddStyle(df::SubrouteStyle(df::kRoutePedestrian, df::RoutePattern(4.0, 2.0)));
+      std::string const & c = isActive ? (hasCustomMainColor ? mainColor : std::string(df::kRoutePedestrian)) : altColor;
+      df::RoutePattern const pattern = isActive ? df::RoutePattern(4.0, 2.0) : altDashPattern;
+      subroute->AddStyle(df::SubrouteStyle(c, pattern));
       break;
     }
     case RouterType::Bicycle:
     {
       subroute->m_routeType = df::RouteType::Bicycle;
-      subroute->AddStyle(df::SubrouteStyle(df::kRouteBicycle, df::RoutePattern(8.0, 2.0)));
+      std::string const & c = isActive ? (hasCustomMainColor ? mainColor : std::string(df::kRouteBicycle)) : altColor;
+      df::RoutePattern const pattern = isActive ? df::RoutePattern(8.0, 2.0) : altDashPattern;
+      subroute->AddStyle(df::SubrouteStyle(c, pattern));
       if (isActive)
         FillTurnsDistancesForRendering(segments, subroute->m_baseDistance, subroute->m_turns);
       break;

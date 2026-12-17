@@ -114,9 +114,11 @@ public:
   bool HasReachedFollowedTrack() const { return m_reachedFollowedTrack; }
 
   void SetRoutingSettings(RoutingSettings const & routingSettings);
+  using AlternativeAddedCallback = std::function<void(RoutesResult const &, size_t newAltIdx)>;
   void SetRoutingCallbacks(ReadyCallback const & buildReadyCallback, ReadyCallback const & rebuildReadyCallback,
                            NeedMoreMapsCallback const & needMoreMapsCallback,
                            RemoveRouteCallback const & removeRouteCallback);
+  void SetAlternativeReadyCallback(AlternativeAddedCallback const & callback);
   void SetProgressCallback(ProgressCallback const & progressCallback);
   void SetCheckpointCallback(CheckpointCallback const & checkpointCallback);
   /// \brief Sets a callback which is called every time when RoutingSession::m_state is changed.
@@ -172,6 +174,7 @@ public:
 
 private:
   void AssignRoute(std::shared_ptr<RoutesResult> const & result, RouterResultCode e);
+  void OnAlternativeReady(uint64_t routeId, std::shared_ptr<RouteBase> const & alt);
   /// Removes route geometry and resets position metrics (m_lastDistance, m_moveAwayCounter).
   /// Retains track reach observations and pending speech across rebuilds.
   void RemoveRoute();
@@ -226,6 +229,7 @@ private:
 
   ReadyCallback m_buildReadyCallback;
   ReadyCallback m_rebuildReadyCallback;
+  AlternativeAddedCallback m_alternativeReadyCallback;
   NeedMoreMapsCallback m_needMoreMapsCallback;
   RemoveRouteCallback m_removeRouteCallback;
   ProgressCallback m_progressCallback;

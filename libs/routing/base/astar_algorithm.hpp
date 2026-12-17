@@ -257,6 +257,8 @@ private:
       , finalVertex(finalVertex)
       , graph(graph)
     {
+      bestDistance.reserve(512);
+      parent.reserve(512);
       bestVertex = forward ? startVertex : finalVertex;
       pS = ConsistentHeuristic(bestVertex);
       graph.SetAStarParents(forward, parent);
@@ -306,6 +308,17 @@ private:
     }
 
     void UpdateDistance(State const & state) { bestDistance.insert_or_assign(state.vertex, state.distance); }
+
+    bool TryUpdateDistance(State const & state, Weight const & eps)
+    {
+      auto [it, inserted] = bestDistance.emplace(state.vertex, state.distance);
+      if (inserted)
+        return true;
+      if (state.distance > it->second - eps)
+        return false;
+      it->second = state.distance;
+      return true;
+    }
 
     std::optional<Weight> GetDistance(Vertex const & vertex) const
     {
@@ -647,11 +660,10 @@ typename AStarAlgorithm<Vertex, Edge, Weight>::Result AStarAlgorithm<Vertex, Edg
       if (!params.m_checkLengthCallback(fullLength))
         continue;
 
-      if (cur->ExistsStateWithBetterDistance(stateW, epsilon))
+      if (!cur->TryUpdateDistance(stateW, epsilon))
         continue;
 
       stateW.heuristic = pW;
-      cur->UpdateDistance(stateW);
       cur->UpdateParent(stateW.vertex, stateV.vertex);
 
       if (auto op = nxt->GetDistance(stateW.vertex); op)
@@ -668,7 +680,8 @@ typename AStarAlgorithm<Vertex, Edge, Weight>::Result AStarAlgorithm<Vertex, Edg
 
           bestPathRealLength = stateV.distance + weight + distW;
           bestPathRealLength += cur->pS - pV;
-          bestPathRealLength += nxt->pS - nxt->ConsistentHeuristic(stateW.vertex);
+          // Opposite wave's consistent heuristic at stateW.vertex is exactly -pW.
+          bestPathRealLength += nxt->pS - (-pW);
 
           foundAnyPath = foundAnyPathEver = true;
           cur->bestVertex = stateV.vertex;
@@ -782,6 +795,7 @@ void AStarAlgorithm<Vertex, Edge, Weight>::ReconstructPath(Vertex const & v,
                                                            std::vector<Vertex> & path)
 {
   path.clear();
+  path.reserve(128);
   Vertex cur = v;
   while (true)
   {
