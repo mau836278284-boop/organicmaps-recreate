@@ -1,0 +1,2 @@
+/* Inherit Outdoors road labels */
+@import("../../outdoors/include/Roads_label.mapcss");

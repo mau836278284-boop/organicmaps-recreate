@@ -42,8 +42,47 @@
     android:id="@+id/recycler"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/margin_base"
+    android:layout_marginBottom="@dimen/margin_half"
     android:minHeight="@dimen/toggle_map_layer_frame_height"
     android:paddingStart="@dimen/margin_half_plus_eight"
     android:paddingEnd="@dimen/margin_half_plus_eight" />
+
+  <LinearLayout
+    android:id="@+id/osm_hidden_panel"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/margin_base"
+    android:paddingEnd="@dimen/margin_base"
+    android:paddingTop="@dimen/margin_half"
+    android:paddingBottom="@dimen/margin_base">
+
+    <TextView
+      android:id="@+id/osm_hidden_status"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:ellipsize="end"
+      android:maxLines="2"
+      android:text="@string/osm_hidden_status_empty"
+      android:textAppearance="?fontBody2" />
+
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/osm_hidden_filters_btn"
+      style="@style/Widget.MaterialComponents.Button.TextButton"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:minWidth="0dp"
+      android:text="@string/osm_hidden_btn_filters" />
+
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/osm_hidden_fetch_btn"
+      style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="@dimen/margin_half"
+      android:minWidth="0dp"
+      android:text="@string/osm_hidden_btn_fetch_here" />
+  </LinearLayout>
 </LinearLayout>

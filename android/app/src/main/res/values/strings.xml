@@ -598,6 +598,8 @@
     <string name="button_layer_cycling">Cycling</string>
     <!-- Map layers menu: toggle button for the satellite imagery layer -->
     <string name="button_layer_satellite">Satellite</string>
+    <string name="button_layer_stalker">Stalker</string>
+    <string name="button_layer_osm_hidden">Hidden OSM</string>
     <!-- Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. -->
     <string name="button_layer_subway">Subway</string>
     <string name="layers_title">Map Styles and Layers</string>
@@ -988,4 +990,23 @@
     <string name="pref_deep_route_color_summary">Color of deep alternative detour lines</string>
     <string name="pref_deep_routes_max_eta_title">Deep Detour Max Extra Time</string>
     <string name="pref_deep_routes_max_eta_summary">Maximum allowed detour ETA increase</string>
+    <string name="osm_hidden_dialog_title">Hidden OSM Objects (Online)</string>
+    <string name="osm_hidden_dialog_title_count">Hidden OSM Objects (%1$d loaded)</string>
+    <string name="osm_hidden_preset_abandoned">Abandoned, bunkers &amp; mines</string>
+    <string name="osm_hidden_preset_underground">Underground, pipes, tunnels &amp; manholes</string>
+    <string name="osm_hidden_preset_security">Surveillance, speed cams &amp; military</string>
+    <string name="osm_hidden_preset_survival">Caves, springs, wells &amp; shelters</string>
+    <string name="osm_hidden_btn_load">Download in area</string>
+    <string name="osm_hidden_btn_clear">Clear</string>
+    <string name="osm_hidden_btn_filters">Filters</string>
+    <string name="osm_hidden_btn_fetch_here">Load here</string>
+    <string name="osm_hidden_status_empty">Online OSM: zoom in and load hidden objects</string>
+    <string name="osm_hidden_status_loaded">Online OSM: %1$d objects loaded</string>
+    <string name="osm_hidden_loading">Loading hidden OSM objects…</string>
+    <string name="osm_hidden_loaded_summary">Loaded %1$d points and %2$d lines into OSM Hidden layer</string>
+    <string name="osm_hidden_error_zoom_in">Area is too wide — please zoom in closer</string>
+    <string name="osm_hidden_error_no_presets">Select at least one category</string>
+    <string name="osm_hidden_empty_result">No matching hidden OSM objects found in this area</string>
+    <string name="osm_hidden_error_network">Overpass error: %1$s</string>
+    <string name="osm_hidden_cleared">Hidden OSM layer cleared</string>
 </resources>

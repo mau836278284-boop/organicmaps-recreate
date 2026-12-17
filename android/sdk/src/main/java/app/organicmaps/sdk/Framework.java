@@ -110,6 +110,7 @@ public class Framework
 
   @Size(2)
   public static native double[] nativeGetScreenRectCenter();
+  public static native double[] nativeGetViewportLatLonBounds();
 
   public static native DistanceAndAzimut nativeGetDistanceAndAzimuth(double dstMerX, double dstMerY, double srcLat,
                                                                      double srcLon, double north);
@@ -445,6 +446,9 @@ public class Framework
 
   public static native void nativeSetOutdoorsLayerEnabled(boolean enabled);
   public static native boolean nativeIsOutdoorsLayerEnabled();
+
+  public static native void nativeSetStalkerLayerEnabled(boolean enabled);
+  public static native boolean nativeIsStalkerLayerEnabled();
 
   public static native void nativeSetHikingLayerEnabled(boolean enabled);
   public static native boolean nativeIsHikingLayerEnabled();

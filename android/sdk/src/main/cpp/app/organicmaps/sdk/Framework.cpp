@@ -1170,6 +1170,20 @@ JNIEXPORT jdoubleArray Java_app_organicmaps_sdk_Framework_nativeGetScreenRectCen
   return jLatLon;
 }
 
+JNIEXPORT jdoubleArray Java_app_organicmaps_sdk_Framework_nativeGetViewportLatLonBounds(JNIEnv * env, jclass)
+{
+  m2::RectD const viewport = frm()->GetCurrentViewport();
+  double bounds[] = {
+      mercator::YToLat(viewport.minY()),
+      mercator::XToLon(viewport.minX()),
+      mercator::YToLat(viewport.maxY()),
+      mercator::XToLon(viewport.maxX()),
+  };
+  jdoubleArray jBounds = env->NewDoubleArray(4);
+  env->SetDoubleArrayRegion(jBounds, 0, 4, bounds);
+  return jBounds;
+}
+
 JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeRestoreDownloadQueue(JNIEnv * env, jclass)
 {
   frm()->GetStorage().RestoreDownloadQueue();
@@ -1686,6 +1700,16 @@ JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeSetOutdoorsLayerEnabled(
 JNIEXPORT jboolean Java_app_organicmaps_sdk_Framework_nativeIsOutdoorsLayerEnabled(JNIEnv * env, jclass)
 {
   return static_cast<jboolean>(Framework::LoadOutdoorsEnabled());
+}
+
+JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeSetStalkerLayerEnabled(JNIEnv * env, jclass, jboolean enabled)
+{
+  Framework::SaveStalkerEnabled(enabled);
+}
+
+JNIEXPORT jboolean Java_app_organicmaps_sdk_Framework_nativeIsStalkerLayerEnabled(JNIEnv * env, jclass)
+{
+  return static_cast<jboolean>(Framework::LoadStalkerEnabled());
 }
 
 JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeSetHikingLayerEnabled(JNIEnv *, jclass, jboolean enabled)

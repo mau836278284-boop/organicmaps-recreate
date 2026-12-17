@@ -12,7 +12,9 @@ public enum MapStyle
   VehicleClear(3),
   VehicleDark(4),
   OutdoorsClear(5),
-  OutdoorsDark(6);
+  OutdoorsDark(6),
+  StalkerClear(7),
+  StalkerDark(8);
 
   MapStyle(int value)
   {

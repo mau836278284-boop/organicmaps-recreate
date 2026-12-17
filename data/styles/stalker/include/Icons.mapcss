@@ -1,0 +1,101 @@
+/* Inherit Outdoors icons and surface hidden/infrastructure/stalker POIs from lower zooms */
+@import("../../outdoors/include/Icons.mapcss");
+
+/* Bunkers & military objects */
+node|z11-[military=bunker],
+area|z11-[military=bunker],
+{icon-image: military-m.svg; text: name; text-color: @poi_label; text-position: center; text-offset: 1; font-size: 11; icon-min-distance: 4;}
+
+node|z12-[landuse=military],
+area|z12-[landuse=military],
+{icon-image: military-m.svg; text: name; text-color: @poi_label; text-position: center; text-offset: 1; font-size: 11; icon-min-distance: 6;}
+
+/* Prisons */
+node|z13-[amenity=prison],
+area|z13-[amenity=prison],
+{icon-image: prison-m.svg; text: name; text-color: @poi_label; text-position: center; text-offset: 1; font-size: 11;}
+
+/* Surveillance & speed cameras */
+node|z13-[man_made=surveillance],
+area|z13-[man_made=surveillance],
+{icon-image: security-m.svg; text: name; text-color: @poi_label; text-position: center; text-offset: 1; font-size: 10; icon-min-distance: 2;}
+
+node|z12-13[highway=speed_camera],
+{icon-image: speedcam-s.svg; icon-min-distance: 2;}
+node|z14-[highway=speed_camera],
+{icon-image: speedcam-m.svg; icon-min-distance: 2;}
+
+/* Wastewater, water works, covered reservoirs, industrial tanks & chimneys */
+node|z13-[man_made=wastewater_plant],
+area|z13-[man_made=wastewater_plant],
+node|z13-[man_made=water_works],
+area|z13-[man_made=water_works],
+{icon-image: water_works-m.svg; text: name; text-color: @poi_label; text-position: center; text-offset: 1; font-size: 10;}
+
+node|z13-[man_made=reservoir_covered],
+area|z13-[man_made=reservoir_covered],
+{icon-image: bookmark-water-m.svg; text: name; text-color: @poi_label; text-position: center; text-offset: 1; font-size: 10;}
+
+node|z13-[man_made=works],
+area|z13-[man_made=works],
+{icon-image: factory-m.svg; text: name; text-color: @poi_label; text-position: center; text-offset: 1; font-size: 10;}
+
+node|z14-[man_made=chimney],
+area|z14-[man_made=chimney],
+node|z14-[man_made=silo],
+area|z14-[man_made=silo],
+node|z14-[man_made=storage_tank],
+area|z14-[man_made=storage_tank],
+{icon-image: metal_construction-m.svg; text: name; text-color: @poi_label; text-position: center; text-offset: 1; font-size: 10;}
+
+/* Power infrastructure: towers, portals, substations, plants */
+node|z13-15[power=tower],
+node|z13-15[power=portal],
+{icon-image: power-tower-s.svg; icon-min-distance: 4;}
+node|z16-[power=tower],
+node|z16-[power=portal],
+{icon-image: power-tower-m.svg; icon-min-distance: 2;}
+
+node|z13-[power=plant],
+area|z13-[power=plant],
+node|z13-[power=station],
+area|z13-[power=station],
+node|z13-[power=substation],
+area|z13-[power=substation],
+node|z14-[power=generator][generator:source!=solar],
+area|z14-[power=generator][generator:source!=solar],
+{icon-image: power-m.svg; text: name; text-color: @poi_label; text-position: center; text-offset: 1; font-size: 10;}
+
+/* Communication towers, masts, monitoring & survey points */
+node|z12-[man_made=communications_tower],
+{icon-image: tower-communication-m.svg; text: name; text-color: @poi_label; text-position: center; text-offset: 1; font-size: 10;}
+
+node|z12-[man_made=mast],
+node|z13-[man_made=monitoring_station],
+{icon-image: tower-m.svg; text: name; text-color: @poi_label; text-position: center; text-offset: 1; font-size: 10;}
+
+node|z13-[man_made=survey_point],
+{icon-image: survey_point-m.svg; text: name; text-color: @poi_label; text-position: center; text-offset: 1; font-size: 10;}
+
+/* Mines, caves, ruins, quarries, landfills */
+node|z12-[historic=mine],
+area|z12-[historic=mine],
+node|z13-[landuse=industrial][industrial=mine],
+area|z13-[landuse=industrial][industrial=mine],
+node|z13-[landuse=quarry],
+area|z13-[landuse=quarry],
+{icon-image: mine-m.svg; text: name; text-color: @poi_label; text-position: center; text-offset: 1; font-size: 10;}
+
+node|z13-[historic=ruins],
+area|z13-[historic=ruins],
+{icon-image: remains-m.svg; text: name; text-color: @poi_label; text-position: center; text-offset: 1; font-size: 10;}
+
+/* Gates and checkpoints earlier */
+node|z14-[barrier=gate],
+node|z14-[barrier=lift_gate],
+node|z14-[barrier=swing_gate],
+{icon-image: warning-gate.svg; icon-min-distance: 2;}
+
+node|z14-[barrier=block],
+node|z14-[barrier=bollard],
+{icon-image: entrance-barrier-s.svg; icon-min-distance: 2;}

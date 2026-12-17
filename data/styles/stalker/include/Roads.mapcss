@@ -1,0 +1,17 @@
+/* Inherit Outdoors roads and highlight abandoned/disused/preserved railways */
+@import("../../outdoors/include/Roads.mapcss");
+
+line|z11-[railway=abandoned],
+line|z11-[railway=disused],
+line|z12-[railway=preserved],
+{color: @railway_dark; opacity: 0.95;}
+
+line|z11-12[railway=abandoned],
+line|z11-12[railway=disused],
+line|z12[railway=preserved],
+{width: 1.4; dashes: 4,3;}
+
+line|z13-15[railway=abandoned],
+line|z13-15[railway=disused],
+line|z13-15[railway=preserved],
+{width: 1.8; dashes: 5,3;}

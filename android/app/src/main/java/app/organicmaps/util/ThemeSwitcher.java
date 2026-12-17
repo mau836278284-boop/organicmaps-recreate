@@ -131,6 +131,8 @@ public enum ThemeSwitcher
   {
     if (RoutingController.get().isVehicleNavigation())
       return dark ? MapStyle.VehicleDark : MapStyle.VehicleClear;
+    else if (Framework.nativeIsStalkerLayerEnabled())
+      return dark ? MapStyle.StalkerDark : MapStyle.StalkerClear;
     else if (Framework.nativeIsOutdoorsLayerEnabled())
       return dark ? MapStyle.OutdoorsDark : MapStyle.OutdoorsClear;
     else
