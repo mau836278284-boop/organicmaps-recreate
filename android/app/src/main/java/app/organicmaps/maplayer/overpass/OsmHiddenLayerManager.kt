@@ -68,6 +68,9 @@ object OsmHiddenLayerManager {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val isLoadingFlag = AtomicBoolean(false)
 
+    @JvmStatic
+    fun isLoading(): Boolean = isLoadingFlag.get()
+
     val isLoading: Boolean
         get() = isLoadingFlag.get()
 
