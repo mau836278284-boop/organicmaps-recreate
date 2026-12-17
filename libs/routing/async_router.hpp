@@ -16,7 +16,6 @@
 #include <optional>
 #include <set>
 #include <string>
-#include <thread>
 #include <vector>
 
 namespace routing
@@ -123,7 +122,7 @@ private:
     size_t m_stdAccepted = 0;
     size_t m_deepAccepted = 0;
     std::vector<std::shared_ptr<RouterDelegate>> m_workerDelegates;
-    std::vector<std::thread> m_workers;
+    std::vector<threads::SimpleThread> m_workers;
   };
 
   void CancelAltBatchesLocked(std::vector<std::shared_ptr<AlternativeBatch>> & toJoin);
