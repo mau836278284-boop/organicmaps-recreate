@@ -1,0 +1,2 @@
+/* Inherit Outdoors defaults */
+@import("../../outdoors/include/defaults.mapcss");

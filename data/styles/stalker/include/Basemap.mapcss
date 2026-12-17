@@ -1,0 +1,67 @@
+/* Inherit Outdoors basemap and highlight hidden/technical landuses & structures */
+@import("../../outdoors/include/Basemap.mapcss");
+
+/* Military zones & bunkers visible earlier and clearer */
+area|z9-[landuse=military],
+{fill-opacity: 0.65; fill-color: @military;}
+
+area|z12-[military=bunker],
+{fill-opacity: 0.65; fill-color: @stalker_bunker_fill;}
+
+/* Wastewater treatment plants */
+area|z13-[man_made=wastewater_plant],
+{fill-opacity: 0.55; fill-color: @stalker_wastewater_fill;}
+
+/* Power stations & substations visible from z13 */
+area|z13-[power=plant],
+area|z13-[power=station],
+area|z13-[power=substation],
+{fill-opacity: 0.7; fill-color: @industrial;}
+
+/* Industrial, quarries, landfills, prisons from z12 */
+area|z12-[landuse=industrial],
+area|z12-[landuse=quarry],
+area|z12-[landuse=landfill],
+{fill-opacity: 0.7;}
+
+area|z12-[amenity=prison],
+{fill-opacity: 0.65; fill-color: @prison;}
+
+/* Pipelines (overground / surface) */
+line|z13-[man_made=pipeline],
+{color: @stalker_pipeline; opacity: 0.9;}
+line|z13-14[man_made=pipeline],
+{width: 1.4; dashes: 4,2;}
+line|z15-[man_made=pipeline],
+{width: 2.2; dashes: 6,3;}
+
+line|z13-[man_made=pipeline]::dash,
+{color: @stalker_pipeline_dash; opacity: 0.85;}
+line|z13-14[man_made=pipeline]::dash,
+{width: 0.8; dashes: 1,5;}
+line|z15-[man_made=pipeline]::dash,
+{width: 1.2; dashes: 1.5,7.5;}
+
+/* Cutlines & power lines visible earlier */
+line|z11-[man_made=cutline],
+{width: 1.0; opacity: 0.7;}
+line|z11-[power=line],
+line|z13-[power=minor_line],
+{opacity: 0.9;}
+
+/* Perimeter barriers earlier (z14 instead of z16) */
+line|z14-[barrier=fence],
+line|z14-[barrier=wall],
+line|z14-[barrier=retaining_wall],
+line|z14-[barrier=ditch],
+{color: @stalker_barrier; opacity: 0.75;}
+line|z14-15[barrier=fence],
+line|z14-15[barrier=wall],
+line|z14-15[barrier=retaining_wall],
+line|z14-15[barrier=ditch],
+{width: 0.9;}
+line|z16-[barrier=fence],
+line|z16-[barrier=wall],
+line|z16-[barrier=retaining_wall],
+line|z16-[barrier=ditch],
+{width: 1.3;}

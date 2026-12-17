@@ -5,6 +5,8 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.R;
+import app.organicmaps.sdk.bookmarks.data.BookmarkCategory;
+import app.organicmaps.sdk.bookmarks.data.BookmarkManager;
 import app.organicmaps.sdk.maplayer.isolines.IsolinesManager;
 import app.organicmaps.sdk.maplayer.subway.SubwayManager;
 import app.organicmaps.sdk.maplayer.traffic.TrafficManager;
@@ -64,8 +66,26 @@ public enum Mode
     public void setEnabled(@NonNull Context context, boolean isEnabled)
     {
       Framework.nativeSetOutdoorsLayerEnabled(isEnabled);
+      if (isEnabled)
+        Framework.nativeSetStalkerLayerEnabled(false);
       // TODO: ThemeSwitcher is outside sdk package. Properly fix dependencies
       // ThemeSwitcher.INSTANCE.restart(true);
+    }
+  },
+
+  STALKER {
+    @Override
+    public boolean isEnabled(@NonNull Context context)
+    {
+      return Framework.nativeIsStalkerLayerEnabled();
+    }
+
+    @Override
+    public void setEnabled(@NonNull Context context, boolean isEnabled)
+    {
+      Framework.nativeSetStalkerLayerEnabled(isEnabled);
+      if (isEnabled)
+        Framework.nativeSetOutdoorsLayerEnabled(false);
     }
   },
 
@@ -116,7 +136,35 @@ public enum Mode
       // calling this (see ToggleMapLayerFragment).
       Framework.nativeSetBackgroundTilesEnabled(isEnabled);
     }
+  },
+
+  OSM_HIDDEN {
+    @Override
+    public boolean isEnabled(@NonNull Context context)
+    {
+      for (BookmarkCategory category : BookmarkManager.INSTANCE.getCategories())
+      {
+        if (OSM_HIDDEN_CATEGORY_NAME.equals(category.getName()))
+          return category.isVisible();
+      }
+      return false;
+    }
+
+    @Override
+    public void setEnabled(@NonNull Context context, boolean isEnabled)
+    {
+      for (BookmarkCategory category : BookmarkManager.INSTANCE.getCategories())
+      {
+        if (OSM_HIDDEN_CATEGORY_NAME.equals(category.getName()))
+        {
+          category.setVisibility(isEnabled);
+          return;
+        }
+      }
+    }
   };
+
+  public static final String OSM_HIDDEN_CATEGORY_NAME = "OSM: Скрытые объекты";
 
   public abstract boolean isEnabled(@NonNull Context context);
 

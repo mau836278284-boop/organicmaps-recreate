@@ -1,0 +1,7 @@
+/* Inherit Outdoors basemap labels and add Stalker pipeline labels */
+@import("../../outdoors/include/Basemap_label.mapcss");
+
+line[man_made=pipeline]
+{text-position: line;}
+line|z15-[man_made=pipeline],
+{text: name; font-size: 10; text-color: @label_medium; text-halo-opacity: 0.85; text-halo-radius: 1; text-halo-color: @label_halo_light;}
