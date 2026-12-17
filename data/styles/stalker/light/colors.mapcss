@@ -1,0 +1,8 @@
+/* Stalker light palette inherits outdoors and adds high-contrast accents for hidden/technical objects. */
+@import("../../outdoors/light/colors.mapcss");
+
+@stalker_pipeline: #E65100;
+@stalker_pipeline_dash: #FFB300;
+@stalker_bunker_fill: #8D3B3B;
+@stalker_wastewater_fill: #6E8268;
+@stalker_barrier: #9E3D3D;

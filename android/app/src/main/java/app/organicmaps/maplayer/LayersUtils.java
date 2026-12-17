@@ -11,6 +11,7 @@ public class LayersUtils
   {
     List<Mode> availableLayers = new ArrayList<>();
     availableLayers.add(Mode.OUTDOORS);
+    availableLayers.add(Mode.STALKER);
     availableLayers.add(Mode.ISOLINES);
     availableLayers.add(Mode.HIKING);
     availableLayers.add(Mode.CYCLING);
@@ -19,6 +20,7 @@ public class LayersUtils
     // Settings, so only offer the button once a server URL is set.
     if (!Framework.nativeGetBackgroundTilesUrl().isEmpty())
       availableLayers.add(Mode.SATELLITE);
+    availableLayers.add(Mode.OSM_HIDDEN);
     return availableLayers;
   }
 }

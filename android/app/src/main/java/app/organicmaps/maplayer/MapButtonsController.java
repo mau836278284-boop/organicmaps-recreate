@@ -23,6 +23,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import app.organicmaps.MwmActivity;
 import app.organicmaps.R;
+import app.organicmaps.maplayer.overpass.OsmHiddenLayerManager;
 import app.organicmaps.routing.RoutingPlanViewModel;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.downloader.MapManager;
@@ -347,8 +348,10 @@ public class MapButtonsController extends Fragment
       return;
     final boolean buttonSelected = TrafficManager.INSTANCE.isEnabled() || IsolinesManager.isEnabled()
                                 || SubwayManager.isEnabled() || Framework.nativeIsOutdoorsLayerEnabled()
+                                || Framework.nativeIsStalkerLayerEnabled()
                                 || Framework.nativeIsHikingLayerEnabled() || Framework.nativeIsCyclingLayerEnabled()
-                                || Framework.nativeIsBackgroundTilesEnabled();
+                                || Framework.nativeIsBackgroundTilesEnabled()
+                                || OsmHiddenLayerManager.isLayerVisible();
     mToggleMapLayerButton.setHasActiveLayers(buttonSelected);
   }
 

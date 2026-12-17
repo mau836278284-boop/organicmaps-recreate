@@ -1,0 +1,8 @@
+/* Stalker dark palette inherits outdoors dark and adds high-contrast accents for hidden/technical objects. */
+@import("../../outdoors/dark/colors.mapcss");
+
+@stalker_pipeline: #FF8F00;
+@stalker_pipeline_dash: #FFD54F;
+@stalker_bunker_fill: #7F2F2F;
+@stalker_wastewater_fill: #4E5E4A;
+@stalker_barrier: #C75B5B;

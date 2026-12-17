@@ -104,6 +104,7 @@ std::string_view constexpr kTrafficEnabledKey = "TrafficEnabled";
 std::string_view constexpr kTransitSchemeEnabledKey = "TransitSchemeEnabled";
 std::string_view constexpr kIsolinesEnabledKey = "IsolinesEnabled";
 std::string_view constexpr kOutdoorsEnabledKey = "OutdoorsEnabled";
+std::string_view constexpr kStalkerEnabledKey = "StalkerEnabled";
 std::string_view constexpr kTrafficSimplifiedColorsKey = "TrafficSimplifiedColors";
 std::string_view constexpr kLargeFontsSize = "LargeFontsSize";
 std::string_view constexpr kTranslitMode = "TransliterationMode";
@@ -3344,6 +3345,17 @@ void Framework::SaveOutdoorsEnabled(bool enabled)
   settings::Set(kOutdoorsEnabledKey, enabled);
 }
 
+bool Framework::LoadStalkerEnabled()
+{
+  bool enabled;
+  return settings::Get(kStalkerEnabledKey, enabled) && enabled;
+}
+
+void Framework::SaveStalkerEnabled(bool enabled)
+{
+  settings::Set(kStalkerEnabledKey, enabled);
+}
+
 bool Framework::IsHikingEnabled()
 {
   bool enabled;
@@ -3421,6 +3433,10 @@ bool Framework::ParseDrapeDebugCommand(std::string const & query)
     desiredStyle = MapStyleOutdoorsLight;
   else if (query == "?odark" || query == "mapstyle:outdoors_dark")
     desiredStyle = MapStyleOutdoorsDark;
+  else if (query == "?slight" || query == "mapstyle:stalker_light")
+    desiredStyle = MapStyleStalkerLight;
+  else if (query == "?sdark" || query == "mapstyle:stalker_dark")
+    desiredStyle = MapStyleStalkerDark;
 
   if (desiredStyle != MapStyleCount)
   {

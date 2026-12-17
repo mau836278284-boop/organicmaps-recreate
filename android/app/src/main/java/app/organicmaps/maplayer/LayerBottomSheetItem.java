@@ -44,6 +44,10 @@ public class LayerBottomSheetItem
       drawableResId = R.drawable.ic_layers_outdoors;
       buttonTextResource = R.string.button_layer_outdoor;
       break;
+    case STALKER:
+      drawableResId = R.drawable.ic_layers_stalker;
+      buttonTextResource = R.string.button_layer_stalker;
+      break;
     case SUBWAY:
       drawableResId = R.drawable.ic_layers_subway;
       buttonTextResource = R.string.button_layer_subway;
@@ -67,6 +71,10 @@ public class LayerBottomSheetItem
     case SATELLITE:
       drawableResId = R.drawable.ic_layers_satellite;
       buttonTextResource = R.string.button_layer_satellite;
+      break;
+    case OSM_HIDDEN:
+      drawableResId = R.drawable.ic_layers_osm_hidden;
+      buttonTextResource = R.string.button_layer_osm_hidden;
       break;
     }
     return new LayerBottomSheetItem(drawableResId, buttonTextResource, mode, layerItemClickListener);

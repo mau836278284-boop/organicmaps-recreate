@@ -53,6 +53,8 @@ VariantsT FamilyVariants(MapStyle style)
   case MapStyleVehicleDark: return {MapStyleVehicleLight, MapStyleVehicleDark};
   case MapStyleOutdoorsLight:
   case MapStyleOutdoorsDark: return {MapStyleOutdoorsLight, MapStyleOutdoorsDark};
+  case MapStyleStalkerLight:
+  case MapStyleStalkerDark: return {MapStyleStalkerLight, MapStyleStalkerDark};
   case MapStyleMerged: return {MapStyleMerged};
   case MapStyleCount: break;
   }

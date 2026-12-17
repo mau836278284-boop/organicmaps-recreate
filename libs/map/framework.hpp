@@ -819,6 +819,9 @@ public:
   static bool LoadOutdoorsEnabled();
   static void SaveOutdoorsEnabled(bool enabled);
 
+  static bool LoadStalkerEnabled();
+  static void SaveStalkerEnabled(bool enabled);
+
   static bool IsHikingEnabled();
   void SetHikingEnabled(bool enabled);
 

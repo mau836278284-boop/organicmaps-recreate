@@ -607,6 +607,8 @@
     <string name="button_layer_cycling">Веломаршруты</string>
     <!-- Map layers menu: toggle button for the satellite imagery layer -->
     <string name="button_layer_satellite">Спутник</string>
+    <string name="button_layer_stalker">Сталкер</string>
+    <string name="button_layer_osm_hidden">Скрытые OSM</string>
     <!-- Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. -->
     <string name="button_layer_subway">Метро</string>
     <string name="layers_title">Стили и слои карты</string>
@@ -1003,4 +1005,23 @@
     <string name="pref_deep_route_color_summary">Цвет линий глубоких объездов</string>
     <string name="pref_deep_routes_max_eta_title">Допустимое удлинение времени</string>
     <string name="pref_deep_routes_max_eta_summary">Максимальный порог перепробега по времени</string>
+    <string name="osm_hidden_dialog_title">Скрытые объекты OSM (онлайн)</string>
+    <string name="osm_hidden_dialog_title_count">Скрытые объекты OSM (загружено: %1$d)</string>
+    <string name="osm_hidden_preset_abandoned">Заброшки, бункеры, руины и шахты</string>
+    <string name="osm_hidden_preset_underground">Подземка, трубы, тоннели и люки</string>
+    <string name="osm_hidden_preset_security">Камеры наблюдения, радары и военка</string>
+    <string name="osm_hidden_preset_survival">Пещеры, родники, колодцы и укрытия</string>
+    <string name="osm_hidden_btn_load">Загрузить в области</string>
+    <string name="osm_hidden_btn_clear">Очистить</string>
+    <string name="osm_hidden_btn_filters">Фильтры</string>
+    <string name="osm_hidden_btn_fetch_here">Загрузить здесь</string>
+    <string name="osm_hidden_status_empty">Онлайн OSM: приблизьте карту и загрузите</string>
+    <string name="osm_hidden_status_loaded">Онлайн OSM: %1$d объектов на карте</string>
+    <string name="osm_hidden_loading">Загрузка скрытых объектов OSM…</string>
+    <string name="osm_hidden_loaded_summary">Загружено %1$d точек и %2$d линий в слой скрытых OSM</string>
+    <string name="osm_hidden_error_zoom_in">Слишком большая область — приблизьте карту</string>
+    <string name="osm_hidden_error_no_presets">Выберите хотя бы одну категорию</string>
+    <string name="osm_hidden_empty_result">В выбранной области скрытых объектов не найдено</string>
+    <string name="osm_hidden_error_network">Ошибка Overpass: %1$s</string>
+    <string name="osm_hidden_cleared">Слой скрытых объектов OSM очищен</string>
 </resources>
