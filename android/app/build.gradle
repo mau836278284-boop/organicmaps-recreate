@@ -135,6 +135,7 @@ android {
 
   buildTypes {
     debug {
+      applicationIdSuffix '.classic.debug'
       if (googleFirebaseServicesEnabled) {
         firebaseCrashlytics {
           nativeSymbolUploadEnabled true
