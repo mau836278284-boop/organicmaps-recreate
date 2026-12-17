@@ -123,8 +123,9 @@ public class NavMenu implements DefaultLifecycleObserver
     mTts.setOnClickListener(v -> onTtsClicked());
     Button stop = bottomFrame.findViewById(R.id.stop);
     stop.setOnClickListener(v -> onStopClicked());
-    LiquidGlassHelper.attachLiquidPress(stop);
     UiUtils.updateRedButton(stop);
+    LiquidGlassHelper.applyGlassTintedButton(stop, 0xDCE53935,
+        R.drawable.button_accent_normal, R.drawable.button_accent_normal, 22f, 4f);
 
     TtsPlayer.addStateChangedListener(mTtsStateListener);
     mActivity.getLifecycle().addObserver(this);

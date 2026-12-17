@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <!-- Liquid Glass palette (Day) -->
-  <color name="liquid_glass_surface">#D8F7FAFF</color>
+  <color name="liquid_glass_surface">#9EF7FAFF</color>
   <color name="liquid_glass_surface_top">#ECF9FCFF</color>
   <color name="liquid_glass_surface_bottom">#CCEAF2FB</color>
   <color name="liquid_glass_surface_fallback">#F5FFFFFF</color>

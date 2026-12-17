@@ -3,9 +3,9 @@ package app.organicmaps.maplayer;
 import android.content.Context;
 import android.util.AttributeSet;
 import app.organicmaps.R;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import app.organicmaps.widget.LiquidGlassFab;
 
-public class LayersButton extends FloatingActionButton
+public class LayersButton extends LiquidGlassFab
 {
   private boolean mAreLayersActive = false;
 

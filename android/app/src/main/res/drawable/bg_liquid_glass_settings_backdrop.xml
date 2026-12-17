@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item>
+    <shape android:shape="rectangle">
+      <gradient
+        android:angle="315"
+        android:startColor="@color/liquid_glass_settings_bg"
+        android:centerColor="@color/liquid_glass_pill_bg"
+        android:endColor="@color/liquid_glass_settings_bg" />
+    </shape>
+  </item>
+  <item android:top="-140dp" android:left="-120dp" android:right="140dp" android:bottom="320dp">
+    <shape android:shape="oval">
+      <gradient
+        android:type="radial"
+        android:gradientRadius="260dp"
+        android:startColor="#55248EFF"
+        android:endColor="#00248EFF" />
+    </shape>
+  </item>
+  <item android:top="260dp" android:left="140dp" android:right="-120dp" android:bottom="-100dp">
+    <shape android:shape="oval">
+      <gradient
+        android:type="radial"
+        android:gradientRadius="260dp"
+        android:startColor="#4400A86B"
+        android:endColor="#0000A86B" />
+    </shape>
+  </item>
+</layer-list>

@@ -157,6 +157,8 @@ public class RoutingPlanFragment extends Fragment implements View.OnLayoutChange
     if (pill != null)
       LiquidGlassHelper.applyGlassSurface(pill, R.drawable.routing_toolbar_pill_bg,
           R.drawable.bg_liquid_glass_dock_fallback, 24f, 4f);
+    LiquidGlassHelper.applyGlassSurface(closeButton, R.drawable.bg_liquid_glass_close_button,
+        R.drawable.bg_liquid_glass_close_button, 17f, 2f);
     LiquidGlassHelper.attachLiquidPress(closeButton);
     if (mSearchBtn instanceof FloatingActionButton)
       LiquidGlassHelper.applyGlassFab((FloatingActionButton) mSearchBtn);
@@ -167,7 +169,9 @@ public class RoutingPlanFragment extends Fragment implements View.OnLayoutChange
       LiquidGlassHelper.applyGlassFab((FloatingActionButton) saveBtn);
     final View startBtn = mButtonsLayout.findViewById(R.id.start);
     if (startBtn != null)
-      LiquidGlassHelper.attachLiquidPress(startBtn);
+      LiquidGlassHelper.applyGlassTintedButton(startBtn,
+          androidx.core.content.ContextCompat.getColor(requireContext(), R.color.liquid_glass_start_top),
+          R.drawable.bg_liquid_glass_start_button, R.drawable.bg_liquid_glass_start_button, 22f, 4f);
 
     setInsets();
     setupBottomSheetBehavior();

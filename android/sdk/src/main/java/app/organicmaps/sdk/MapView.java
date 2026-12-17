@@ -4,58 +4,33 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.res.TypedArray;
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
+import android.graphics.Rect;
+import android.graphics.SurfaceTexture;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
-import android.view.SurfaceHolder;
-import android.view.SurfaceView;
+import android.view.Surface;
+import android.view.TextureView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.res.ConfigurationHelper;
 import app.organicmaps.sdk.display.DisplayType;
-import app.organicmaps.sdk.util.Utils;
 import app.organicmaps.sdk.util.log.Logger;
+import java.lang.ref.WeakReference;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Surface view displaying the process-wide native map.
- * Wait for {@link OrganicMaps#init} map-loading completion before inflating this view. Bind a
- * {@link MapController} before it is attached to a window so location and rendering callbacks are installed.
- * Touch gestures are forwarded automatically. View and controller operations belong on the main thread.
+ * TextureView displaying the process-wide native map so overlay Liquid Glass surfaces can sample,
+ * blur, and refract live map frames via Android RenderNode / RenderEffect pipelines.
  */
-public class MapView extends SurfaceView
+public class MapView extends TextureView implements TextureView.SurfaceTextureListener
 {
   private static final String TAG = MapView.class.getSimpleName();
 
-  private class SurfaceHolderCallback implements SurfaceHolder.Callback
-  {
-    @Override
-    public void surfaceCreated(@NonNull SurfaceHolder holder)
-    {
-      Logger.d(TAG);
-      mMap.onSurfaceCreated(MapView.this.getContext(), holder.getSurface(), holder.getSurfaceFrame(),
-                            ConfigurationHelper.getDensityDpi(MapView.this.getResources()));
-    }
-
-    @Override
-    public void surfaceChanged(@NonNull SurfaceHolder holder, int format, int width, int height)
-    {
-      Logger.d(TAG);
-      mMap.onSurfaceChanged(MapView.this.getContext(), holder.getSurface(), holder.getSurfaceFrame(),
-                            holder.isCreating());
-    }
-
-    @Override
-    public void surfaceDestroyed(@NonNull SurfaceHolder holder)
-    {
-      Logger.d(TAG);
-      mMap.onSurfaceDestroyed(isHostActivityChangingConfigurations());
-    }
-  }
-
   @NonNull
   private final Map mMap;
+  @Nullable
+  private Surface mSurface;
+  private final CopyOnWriteArrayList<WeakReference<Runnable>> mFrameListeners = new CopyOnWriteArrayList<>();
 
   public MapView(@NonNull Context context)
   {
@@ -83,20 +58,82 @@ public class MapView extends SurfaceView
       final DisplayType displayType = DisplayType.values()[displayTypeOrdinal];
       mMap = new Map(displayType);
     }
-    getHolder().addCallback(new SurfaceHolderCallback());
-    // Keeps the map out of the window's transparent region hint: the hint is updated only on layout,
-    // so a view moved over the map without one (a sliding bottom sheet) would stay hidden.
-    setWillNotDraw(false);
+    setOpaque(true);
+    setSurfaceTextureListener(this);
   }
 
-  /**
-   * Draws an Android Studio layout preview; the native engine renders the runtime map on the surface.
-   */
-  public final void onDraw(@NonNull Canvas canvas)
+  public void addFrameUpdateListener(@NonNull Runnable listener)
   {
-    super.onDraw(canvas);
-    if (isInEditMode())
-      drawMapPreview(canvas);
+    for (WeakReference<Runnable> ref : mFrameListeners)
+    {
+      if (ref.get() == listener)
+        return;
+    }
+    mFrameListeners.add(new WeakReference<>(listener));
+  }
+
+  public void removeFrameUpdateListener(@NonNull Runnable listener)
+  {
+    for (WeakReference<Runnable> ref : mFrameListeners)
+    {
+      Runnable current = ref.get();
+      if (current == null || current == listener)
+        mFrameListeners.remove(ref);
+    }
+  }
+
+  private void notifyFrameListeners()
+  {
+    for (WeakReference<Runnable> ref : mFrameListeners)
+    {
+      Runnable listener = ref.get();
+      if (listener != null)
+        listener.run();
+      else
+        mFrameListeners.remove(ref);
+    }
+  }
+
+  @Override
+  public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surfaceTexture, int width, int height)
+  {
+    Logger.d(TAG);
+    if (mSurface != null)
+      mSurface.release();
+    mSurface = new Surface(surfaceTexture);
+    final Rect frame = new Rect(0, 0, width, height);
+    mMap.onSurfaceCreated(getContext(), mSurface, frame, ConfigurationHelper.getDensityDpi(getResources()));
+    mMap.onSurfaceChanged(getContext(), mSurface, frame, true);
+    notifyFrameListeners();
+  }
+
+  @Override
+  public void onSurfaceTextureSizeChanged(@NonNull SurfaceTexture surfaceTexture, int width, int height)
+  {
+    Logger.d(TAG);
+    if (mSurface == null)
+      return;
+    mMap.onSurfaceChanged(getContext(), mSurface, new Rect(0, 0, width, height), false);
+    notifyFrameListeners();
+  }
+
+  @Override
+  public boolean onSurfaceTextureDestroyed(@NonNull SurfaceTexture surfaceTexture)
+  {
+    Logger.d(TAG);
+    mMap.onSurfaceDestroyed(isHostActivityChangingConfigurations());
+    if (mSurface != null)
+    {
+      mSurface.release();
+      mSurface = null;
+    }
+    return true;
+  }
+
+  @Override
+  public void onSurfaceTextureUpdated(@NonNull SurfaceTexture surfaceTexture)
+  {
+    notifyFrameListeners();
   }
 
   /**
@@ -146,34 +183,6 @@ public class MapView extends SurfaceView
     return mMap;
   }
 
-  ///  The function is called only in the design mode of Android Studio.
-  private void drawMapPreview(@NonNull Canvas canvas)
-  {
-    final int w = getWidth();
-    final int h = getHeight();
-
-    // Background
-    final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    paint.setStyle(Paint.Style.FILL);
-    if (Utils.isDarkMode(getContext()))
-      paint.setColor(Color.rgb(30, 30, 30));
-    else
-      paint.setColor(Color.rgb(245, 242, 230));
-    canvas.drawRect(0, 0, w, h, paint);
-
-    // Grid lines (lat/lon)
-    paint.setColor(Color.LTGRAY);
-    paint.setStrokeWidth(2f);
-    final int step = Math.min(w, h) / 6;
-    for (int i = 0; i < Math.max(w, h); i += step)
-    {
-      if (i < w)
-        canvas.drawLine(i, 0, i, h, paint);
-      if (i < h)
-        canvas.drawLine(0, i, w, i, paint);
-    }
-  }
-
   private boolean isHostActivityChangingConfigurations()
   {
     Activity activity = findActivity(getContext());
@@ -185,9 +194,7 @@ public class MapView extends SurfaceView
     while (context instanceof ContextWrapper)
     {
       if (context instanceof Activity)
-      {
         return (Activity) context;
-      }
       context = ((ContextWrapper) context).getBaseContext();
     }
     return null;

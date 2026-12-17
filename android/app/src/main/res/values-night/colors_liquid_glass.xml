@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <!-- Liquid Glass palette (Night) -->
-  <color name="liquid_glass_surface">#CC1C2229</color>
+  <color name="liquid_glass_surface">#9E1C2229</color>
   <color name="liquid_glass_surface_top">#DB28303B</color>
   <color name="liquid_glass_surface_bottom">#C714191F</color>
   <color name="liquid_glass_surface_fallback">#F51F242B</color>

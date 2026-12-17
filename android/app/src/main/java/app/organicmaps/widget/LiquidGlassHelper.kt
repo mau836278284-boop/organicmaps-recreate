@@ -1,52 +1,40 @@
 package app.organicmaps.widget
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorFilter
-import android.graphics.Paint
+import android.graphics.Outline
 import android.graphics.PixelFormat
-import android.graphics.RectF
-import android.graphics.RuntimeShader
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.view.accessibility.AccessibilityManager
 import android.view.animation.DecelerateInterpolator
+import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
-import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import app.organicmaps.R
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 /**
- * Adaptive Liquid Glass styling helper for View/XML surfaces over native SurfaceView maps.
- * Uses layered translucent drawables, specular rims, optional API 33+ AGSL sheen on panels,
- * and automatic high-contrast / power-save / low-RAM / reduced-motion fallbacks.
+ * Coordinates optical Liquid Glass rendering across panels, pills, tinted CTA buttons, and FABs.
+ * Uses GPU RenderEffect blur + AGSL SDF lens refraction on API 33+, RenderEffect blur on API 31-32,
+ * and automatic accessibility / power-save / low-RAM / pre-API-31 drawables.
  */
 object LiquidGlassHelper {
-    private const val PRESS_SCALE = 0.965f
-    private const val PRESS_DURATION_MS = 130L
+    private const val PRESS_SCALE = 0.96f
+    private const val PRESS_DURATION_MS = 150L
     private const val HIGH_TEXT_CONTRAST_KEY = "high_text_contrast_enabled"
-
-    private const val AGSL_SPECULAR_SHEEN = """
-        uniform float2 uSize;
-        uniform float4 uHighlight;
-        half4 main(float2 fragCoord) {
-            float2 uv = fragCoord / max(uSize, float2(1.0));
-            float topRim = smoothstep(0.28, 0.0, uv.y);
-            float diag = smoothstep(0.85, 0.0, abs(uv.x * 0.65 + uv.y * 0.35 - 0.35));
-            float intensity = clamp(topRim * 0.72 + diag * 0.22, 0.0, 1.0);
-            return half4(uHighlight.rgb * intensity, uHighlight.a * intensity);
-        }
-    """
 
     @JvmStatic
     fun isHighContrastOrPowerSave(context: Context): Boolean {
@@ -81,60 +69,120 @@ object LiquidGlassHelper {
         cornerRadiusDp: Float = 24f,
         elevationDp: Float = 10f,
     ) {
-        val context = view.context
-        val useFallback = isHighContrastOrPowerSave(context)
-        val baseDrawable = ContextCompat.getDrawable(
-            context,
-            if (useFallback) fallbackDrawableRes else glassDrawableRes,
+        val isTopOnlySheet = glassDrawableRes == R.drawable.bg_liquid_glass_sheet
+        val isPill = glassDrawableRes == R.drawable.bg_liquid_glass_dock ||
+            glassDrawableRes == R.drawable.routing_toolbar_pill_bg ||
+            glassDrawableRes == R.drawable.bg_liquid_glass_close_button
+        val isClear = isPill || glassDrawableRes == R.drawable.bg_liquid_glass_close_button
+
+        val config = LiquidGlassRenderer.GlassConfig(
+            blurRadiusDp = if (isClear) 16f else 22f,
+            bevelDp = if (isClear) 15f else 18f,
+            refractDp = if (isClear) 22f else 18f,
+            dispersion = if (isClear) 0.30f else 0.22f,
+            saturationPct = if (isClear) 122f else 115f,
+            adaptiveTint = isClear,
+            fixedTintColor = if (isClear) Color.TRANSPARENT else regularTintColor(view.context),
+            dimAmount = if (isClear) 0.02f else 0.04f,
+            radiusTopLeftDp = cornerRadiusDp,
+            radiusTopRightDp = cornerRadiusDp,
+            radiusBottomRightDp = if (isTopOnlySheet) 0f else cornerRadiusDp,
+            radiusBottomLeftDp = if (isTopOnlySheet) 0f else cornerRadiusDp,
+            pillMode = isPill,
+            useTiltLight = true,
         )
-        if (baseDrawable != null) {
-            if (!useFallback && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val radiusPx = cornerRadiusDp * context.resources.displayMetrics.density
-                val sheen = SpecularSheenDrawable(radiusPx)
-                view.background = LayerDrawable(arrayOf(baseDrawable, sheen))
-            } else {
-                view.background = baseDrawable
-            }
+        applyGlassPanel(view, config, glassDrawableRes, fallbackDrawableRes, elevationDp)
+    }
+
+    @JvmStatic
+    fun applyGlassTintedButton(
+        view: View,
+        @ColorInt tintColor: Int,
+        @DrawableRes glassDrawableRes: Int,
+        @DrawableRes fallbackDrawableRes: Int,
+        cornerRadiusDp: Float = 22f,
+        elevationDp: Float = 4f,
+    ) {
+        val config = LiquidGlassRenderer.GlassConfig(
+            blurRadiusDp = 14f,
+            bevelDp = 14f,
+            refractDp = 18f,
+            dispersion = 0.26f,
+            saturationPct = 120f,
+            adaptiveTint = false,
+            fixedTintColor = Color.TRANSPARENT,
+            glassTintColor = tintColor,
+            dimAmount = 0.0f,
+            radiusTopLeftDp = cornerRadiusDp,
+            radiusTopRightDp = cornerRadiusDp,
+            radiusBottomRightDp = cornerRadiusDp,
+            radiusBottomLeftDp = cornerRadiusDp,
+            pillMode = true,
+            useTiltLight = true,
+        )
+        val renderer = applyGlassPanel(view, config, glassDrawableRes, fallbackDrawableRes, elevationDp)
+        attachLiquidPress(view, renderer)
+    }
+
+    internal fun applyGlassPanel(
+        view: View,
+        config: LiquidGlassRenderer.GlassConfig,
+        @DrawableRes glassDrawableRes: Int,
+        @DrawableRes fallbackDrawableRes: Int,
+        elevationDp: Float,
+    ): LiquidGlassRenderer? {
+        val context = view.context
+        val useFallback = isHighContrastOrPowerSave(context) || Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+        val fallback = ContextCompat.getDrawable(
+            context,
+            if (isHighContrastOrPowerSave(context)) fallbackDrawableRes else glassDrawableRes,
+        )
+
+        val renderer: LiquidGlassRenderer?
+        if (!useFallback && fallback != null) {
+            renderer = LiquidGlassRenderer(view, config)
+            val drawable = LiquidGlassBackgroundDrawable(renderer, fallback)
+            view.background = drawable
+            bindLifecycle(view, renderer)
+            configureOutline(view, config)
+        } else {
+            renderer = null
+            unbindLifecycle(view)
+            if (fallback != null) view.background = fallback
+            view.clipToOutline = config.radiusTopLeftDp > 0f &&
+                config.radiusBottomLeftDp > 0f &&
+                config.radiusBottomRightDp > 0f
         }
+
         view.backgroundTintList = null
         view.elevation = elevationDp * context.resources.displayMetrics.density
-        view.clipToOutline = cornerRadiusDp > 0f
+        return renderer
     }
 
     @JvmStatic
     fun applyGlassFab(fab: FloatingActionButton) {
+        if (fab is LiquidGlassFab) {
+            fab.refreshGlassAppearance()
+            return
+        }
         val context = fab.context
         val useFallback = isHighContrastOrPowerSave(context)
         val fillColor = ContextCompat.getColor(
             context,
             if (useFallback) R.color.liquid_glass_surface_fallback else R.color.liquid_glass_fab_tint,
         )
-        val strokeColor = ContextCompat.getColor(
-            context,
-            if (useFallback) R.color.liquid_glass_border_fallback else R.color.liquid_glass_fab_stroke,
-        )
         fab.backgroundTintList = ColorStateList.valueOf(fillColor)
-        fab.compatElevation = 6f * context.resources.displayMetrics.density
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val density = context.resources.displayMetrics.density
-            val defaultSizePx = 56f * density
-            val cornerSize = fab.shapeAppearanceModel.topLeftCornerSize.getCornerSize(
-                RectF(0f, 0f, defaultSizePx, defaultSizePx),
-            )
-            val rim = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = cornerSize
-                setColor(android.graphics.Color.TRANSPARENT)
-                setStroke((1f * density).toInt().coerceAtLeast(1), strokeColor)
-            }
-            fab.foreground = rim
-        }
-        attachLiquidPress(fab)
+        attachLiquidPress(fab, null)
+    }
+
+    @JvmStatic
+    fun attachLiquidPress(view: View) {
+        val existingRenderer = (view.background as? LiquidGlassBackgroundDrawable)?.renderer
+        attachLiquidPress(view, existingRenderer)
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    @JvmStatic
-    fun attachLiquidPress(view: View) {
+    internal fun attachLiquidPress(view: View, renderer: LiquidGlassRenderer?) {
         if (areAnimationsReduced(view.context)) return
         val interpolator = DecelerateInterpolator()
         view.setOnTouchListener { v, event ->
@@ -146,6 +194,14 @@ object LiquidGlassHelper {
                         .setDuration(PRESS_DURATION_MS)
                         .setInterpolator(interpolator)
                         .start()
+                    animateRendererPress(v, renderer, true, event.x, event.y)
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (renderer != null) {
+                        renderer.touchX = event.x
+                        renderer.touchY = event.y
+                        v.invalidate()
+                    }
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     v.animate()
@@ -154,42 +210,117 @@ object LiquidGlassHelper {
                         .setDuration(PRESS_DURATION_MS)
                         .setInterpolator(interpolator)
                         .start()
+                    animateRendererPress(v, renderer, false, event.x, event.y)
                 }
             }
             false
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private class SpecularSheenDrawable(private val cornerRadiusPx: Float) : Drawable() {
-        private val shader = RuntimeShader(AGSL_SPECULAR_SHEEN)
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.shader = this@SpecularSheenDrawable.shader
+    private fun animateRendererPress(
+        view: View,
+        renderer: LiquidGlassRenderer?,
+        pressed: Boolean,
+        x: Float,
+        y: Float,
+    ) {
+        if (renderer == null) return
+        (view.getTag(R.id.liquid_glass_press_tag) as? ValueAnimator)?.cancel()
+        if (pressed) {
+            renderer.touchX = x
+            renderer.touchY = y
         }
-        private val rect = RectF()
+        val anim = ValueAnimator.ofFloat(renderer.pressAmount, if (pressed) 1f else 0f).apply {
+            duration = if (pressed) 140L else 260L
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { a ->
+                val v = a.animatedValue as Float
+                renderer.pressAmount = v
+                renderer.touchAmp = v * 0.85f
+                view.invalidate()
+            }
+        }
+        view.setTag(R.id.liquid_glass_press_tag, anim)
+        anim.start()
+    }
 
-        override fun onBoundsChange(bounds: android.graphics.Rect) {
+    private fun regularTintColor(context: Context): Int {
+        return ContextCompat.getColor(context, R.color.liquid_glass_surface)
+    }
+
+    private fun configureOutline(view: View, config: LiquidGlassRenderer.GlassConfig) {
+        if (config.pillMode ||
+            (config.radiusTopLeftDp == config.radiusBottomLeftDp && config.radiusTopLeftDp > 0f) ||
+            (config.radiusTopLeftDp > 0f && config.radiusBottomLeftDp == 0f)
+        ) {
+            view.outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(v: View, outline: Outline) {
+                    val w = v.width
+                    val h = v.height
+                    if (w <= 0 || h <= 0) return
+                    val density = v.resources.displayMetrics.density
+                    val radius = if (config.pillMode) {
+                        minOf(w, h) * 0.5f
+                    } else {
+                        config.radiusTopLeftDp * density
+                    }
+                    if (config.radiusBottomLeftDp == 0f && config.radiusTopLeftDp > 0f) {
+                        outline.setRoundRect(0, 0, w, h + radius.toInt(), radius)
+                    } else {
+                        outline.setRoundRect(0, 0, w, h, radius)
+                    }
+                }
+            }
+            view.clipToOutline = true
+        } else {
+            view.outlineProvider = ViewOutlineProvider.BACKGROUND
+            view.clipToOutline = false
+        }
+    }
+
+    private fun bindLifecycle(view: View, renderer: LiquidGlassRenderer) {
+        unbindLifecycle(view)
+        val listener = object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = renderer.onAttached()
+            override fun onViewDetachedFromWindow(v: View) = renderer.onDetached()
+        }
+        view.setTag(R.id.liquid_glass_attach_tag, listener to renderer)
+        view.addOnAttachStateChangeListener(listener)
+        if (view.isAttachedToWindow) renderer.onAttached()
+    }
+
+    private fun unbindLifecycle(view: View) {
+        val pair = view.getTag(R.id.liquid_glass_attach_tag) as? Pair<*, *> ?: return
+        val listener = pair.first as? View.OnAttachStateChangeListener
+        val renderer = pair.second as? LiquidGlassRenderer
+        if (listener != null) view.removeOnAttachStateChangeListener(listener)
+        renderer?.onDetached()
+        view.setTag(R.id.liquid_glass_attach_tag, null)
+    }
+
+    internal class LiquidGlassBackgroundDrawable(
+        val renderer: LiquidGlassRenderer,
+        private val fallback: Drawable,
+    ) : Drawable() {
+        override fun onBoundsChange(bounds: Rect) {
             super.onBoundsChange(bounds)
-            rect.set(bounds)
-            shader.setFloatUniform("uSize", bounds.width().toFloat(), bounds.height().toFloat())
-            shader.setFloatUniform("uHighlight", 1f, 1f, 1f, 0.16f)
+            fallback.bounds = bounds
         }
 
         override fun draw(canvas: Canvas) {
-            if (rect.isEmpty) return
-            if (cornerRadiusPx > 0f) {
-                canvas.drawRoundRect(rect, cornerRadiusPx, cornerRadiusPx, paint)
-            } else {
-                canvas.drawRect(rect, paint)
+            val w = bounds.width()
+            val h = bounds.height()
+            if (!renderer.draw(canvas, w, h)) {
+                fallback.draw(canvas)
             }
         }
 
         override fun setAlpha(alpha: Int) {
-            paint.alpha = alpha
+            fallback.alpha = alpha
         }
 
         override fun setColorFilter(colorFilter: ColorFilter?) {
-            paint.colorFilter = colorFilter
+            fallback.colorFilter = colorFilter
         }
 
         @Deprecated("Deprecated in Java")
