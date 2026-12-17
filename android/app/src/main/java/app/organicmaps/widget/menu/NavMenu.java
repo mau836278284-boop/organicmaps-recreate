@@ -23,6 +23,7 @@ import app.organicmaps.util.Graphics;
 import app.organicmaps.util.ThemeUtils;
 import app.organicmaps.util.UiUtils;
 import app.organicmaps.util.Utils;
+import app.organicmaps.widget.LiquidGlassHelper;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import java.util.concurrent.TimeUnit;
@@ -67,6 +68,10 @@ public class NavMenu implements DefaultLifecycleObserver
     mActivity = activity;
     mNavMenuListener = navMenuListener;
     final View bottomFrame = mActivity.findViewById(R.id.nav_bottom_frame);
+    final View bottomSheet = mActivity.findViewById(R.id.nav_bottom_sheet);
+    if (bottomSheet != null)
+      LiquidGlassHelper.applyGlassSurface(bottomSheet, R.drawable.bg_liquid_glass_sheet,
+          R.drawable.bg_liquid_glass_sheet_fallback, 24f, 12f);
     mHeaderFrame = bottomFrame.findViewById(R.id.line_frame);
     mOnMenuSizeChangedListener = onMenuSizeChangedListener;
     mHeaderFrame.setOnClickListener(v -> toggleNavMenu());
@@ -118,6 +123,7 @@ public class NavMenu implements DefaultLifecycleObserver
     mTts.setOnClickListener(v -> onTtsClicked());
     Button stop = bottomFrame.findViewById(R.id.stop);
     stop.setOnClickListener(v -> onStopClicked());
+    LiquidGlassHelper.attachLiquidPress(stop);
     UiUtils.updateRedButton(stop);
 
     TtsPlayer.addStateChangedListener(mTtsStateListener);

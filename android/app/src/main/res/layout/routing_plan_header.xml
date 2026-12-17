@@ -10,6 +10,7 @@
   android:paddingEnd="@dimen/routing_plan_horizontal_padding">
 
   <FrameLayout
+    android:id="@+id/routing_types_pill"
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:layout_gravity="center_vertical"
@@ -54,13 +55,14 @@
 
   <ImageButton
     android:id="@+id/back"
-    android:layout_width="24dp"
-    android:layout_height="24dp"
+    android:layout_width="34dp"
+    android:layout_height="34dp"
     android:layout_gravity="center_vertical"
     android:layout_marginStart="@dimen/margin_half_plus"
     android:layout_marginEnd="@dimen/margin_quarter"
-    android:background="?attr/selectableItemBackgroundBorderless"
+    android:background="@drawable/bg_liquid_glass_close_button"
     android:contentDescription="@string/close"
+    android:padding="6dp"
     android:scaleType="centerInside"
     app:srcCompat="@drawable/ic_close_rounded"
     app:tint="?iconTint" />

@@ -6,8 +6,13 @@
   style="@style/MwmWidget.MapButton.Bottom"
   android:layout_width="match_parent"
   android:layout_height="wrap_content"
+  android:layout_marginStart="10dp"
+  android:layout_marginEnd="10dp"
+  android:layout_marginBottom="6dp"
+  android:background="@drawable/bg_liquid_glass_dock"
   android:clipChildren="false"
-  android:clipToPadding="false">
+  android:clipToPadding="false"
+  android:padding="6dp">
   <include
     layout="@layout/map_buttons_help"
     android:layout_width="wrap_content"

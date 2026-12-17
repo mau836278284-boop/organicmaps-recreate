@@ -16,7 +16,7 @@ class RoutingProgressButton @JvmOverloads constructor(
 
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = ContextCompat.getColor(context, R.color.button_accent_normal)
+        color = 0x40FFFFFF
     }
 
     init {

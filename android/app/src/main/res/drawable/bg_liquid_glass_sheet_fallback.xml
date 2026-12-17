@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+  android:shape="rectangle">
+  <solid android:color="@color/liquid_glass_surface_fallback" />
+  <stroke
+    android:width="1.5dp"
+    android:color="@color/liquid_glass_border_fallback" />
+  <corners
+    android:topLeftRadius="@dimen/bottom_sheet_corner_radius"
+    android:topRightRadius="@dimen/bottom_sheet_corner_radius" />
+</shape>

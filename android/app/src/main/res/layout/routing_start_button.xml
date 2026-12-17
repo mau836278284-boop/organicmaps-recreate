@@ -8,5 +8,7 @@
   android:layout_margin="@dimen/margin_eighth"
   android:layout_marginEnd="@dimen/margin_base"
   android:layout_weight="1"
+  android:background="@drawable/bg_liquid_glass_start_button"
+  android:elevation="4dp"
   android:text="@string/p2p_start"
-  android:textColor="@color/start_button_text" />
+  android:textColor="@android:color/white" />

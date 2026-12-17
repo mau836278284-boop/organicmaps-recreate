@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+  android:color="#40FFFFFF">
+  <item android:id="@android:id/mask">
+    <shape android:shape="rectangle">
+      <solid android:color="@android:color/white" />
+      <corners android:radius="22dp" />
+    </shape>
+  </item>
+  <item>
+    <selector>
+      <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+          <gradient
+            android:angle="270"
+            android:startColor="@color/liquid_glass_start_pressed_top"
+            android:endColor="@color/liquid_glass_start_pressed_bottom" />
+          <stroke
+            android:width="1dp"
+            android:color="@color/liquid_glass_start_border" />
+          <corners android:radius="22dp" />
+        </shape>
+      </item>
+      <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+          <solid android:color="@color/button_accent_disabled" />
+          <corners android:radius="22dp" />
+        </shape>
+      </item>
+      <item>
+        <shape android:shape="rectangle">
+          <gradient
+            android:angle="270"
+            android:startColor="@color/liquid_glass_start_top"
+            android:endColor="@color/liquid_glass_start_bottom" />
+          <stroke
+            android:width="1dp"
+            android:color="@color/liquid_glass_start_border" />
+          <corners android:radius="22dp" />
+        </shape>
+      </item>
+    </selector>
+  </item>
+</ripple>

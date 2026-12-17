@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Liquid Glass palette (Night) -->
+  <color name="liquid_glass_surface">#CC1C2229</color>
+  <color name="liquid_glass_surface_top">#DB28303B</color>
+  <color name="liquid_glass_surface_bottom">#C714191F</color>
+  <color name="liquid_glass_surface_fallback">#F51F242B</color>
+
+  <color name="liquid_glass_pill_bg">#B3272F39</color>
+  <color name="liquid_glass_tab_active_top">#E83A4554</color>
+  <color name="liquid_glass_tab_active_bottom">#D92D3642</color>
+
+  <color name="liquid_glass_border">#4DFFFFFF</color>
+  <color name="liquid_glass_border_outer">#66000000</color>
+  <color name="liquid_glass_border_fallback">#66FFFFFF</color>
+
+  <color name="liquid_glass_dock_bg">#CC1E252D</color>
+  <color name="liquid_glass_fab_tint">#D4262E38</color>
+  <color name="liquid_glass_fab_stroke">#42FFFFFF</color>
+
+  <color name="liquid_glass_start_top">#EB4BB9E6</color>
+  <color name="liquid_glass_start_bottom">#E01E88E5</color>
+  <color name="liquid_glass_start_pressed_top">#EB3BA6D4</color>
+  <color name="liquid_glass_start_pressed_bottom">#E0156EC2</color>
+  <color name="liquid_glass_start_border">#80FFFFFF</color>
+
+  <color name="liquid_glass_settings_bg">#FF181D23</color>
+  <color name="liquid_glass_settings_card">#E6232A32</color>
+  <color name="liquid_glass_settings_toolbar_top">#EB272F39</color>
+  <color name="liquid_glass_settings_toolbar_bottom">#D91C2229</color>
+</resources>

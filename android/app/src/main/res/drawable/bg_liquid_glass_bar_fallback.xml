@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item>
+    <shape android:shape="rectangle">
+      <solid android:color="@color/liquid_glass_surface_fallback" />
+    </shape>
+  </item>
+  <item android:gravity="top">
+    <shape android:shape="rectangle">
+      <size android:height="1.5dp" />
+      <solid android:color="@color/liquid_glass_border_fallback" />
+    </shape>
+  </item>
+</layer-list>

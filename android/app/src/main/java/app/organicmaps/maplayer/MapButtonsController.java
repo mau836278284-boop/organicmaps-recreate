@@ -38,6 +38,7 @@ import app.organicmaps.util.ThemeUtils;
 import app.organicmaps.util.UiUtils;
 import app.organicmaps.util.Utils;
 import app.organicmaps.util.WindowInsetUtils;
+import app.organicmaps.widget.LiquidGlassHelper;
 import app.organicmaps.widget.menu.MyPositionButton;
 import app.organicmaps.widget.placepage.PlacePageViewModel;
 import com.google.android.material.badge.BadgeDrawable;
@@ -158,6 +159,23 @@ public class MapButtonsController extends Fragment
                             -> mMapButtonClickListener.onMapButtonClick(MapButtons.search),
                         (v) -> mMapButtonClickListener.onSearchCanceled(), mMapButtonsViewModel, mSearchPageViewModel);
     final View searchButton = mFrame.findViewById(R.id.btn_search);
+
+    final View dockView = mFrame.findViewById(R.id.map_buttons_bottom_dock);
+    final View glassDockTarget = dockView != null ? dockView : mBottomButtonsFrame;
+    if (glassDockTarget != null)
+      LiquidGlassHelper.applyGlassSurface(glassDockTarget, R.drawable.bg_liquid_glass_dock,
+          R.drawable.bg_liquid_glass_dock_fallback, 28f, 10f);
+
+    final View zoomIn = mFrame.findViewById(R.id.nav_zoom_in);
+    final View zoomOut = mFrame.findViewById(R.id.nav_zoom_out);
+    final View[] fabs = {
+        helpButton, searchButton, bookmarksButton, menuButton, zoomIn, zoomOut, myPosition, mToggleMapLayerButton
+    };
+    for (final View v : fabs)
+    {
+      if (v instanceof FloatingActionButton)
+        LiquidGlassHelper.applyGlassFab((FloatingActionButton) v);
+    }
 
     // Used to get the maximum height the buttons will evolve in
     mFrame.addOnLayoutChangeListener(new MapButtonsController.ContentViewLayoutChangeListener(mFrame));

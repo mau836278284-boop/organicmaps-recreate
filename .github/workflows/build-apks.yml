@@ -1,0 +1,58 @@
+name: Build Variant APK
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - classic
+      - liquid-glass
+
+env:
+  JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
+
+jobs:
+  build-apk:
+    name: Build ${{ github.ref_name }} Debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install build tools
+        shell: bash
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ninja-build
+
+      - name: Checkout sources
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 100
+
+      - name: Set up Gradle
+        uses: ./.github/actions/setup-gradle
+
+      - name: Parallel submodules checkout
+        shell: bash
+        run: git submodule update --depth 1 --init --recursive --jobs=$(($(nproc) * 20))
+
+      - name: Configure ccache
+        uses: hendrikmuhs/ccache-action@v1.2.24
+        with:
+          key: build-apk-${{ github.ref_name }}
+
+      - name: Compile WebDebug arm64
+        shell: bash
+        working-directory: android
+        env:
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
+        run: |
+          ./gradlew -Parm64 assembleWebDebug
+          mkdir -p build/export
+          APK_PATH=$(find app/build/outputs/apk/web/debug -name "*.apk" | head -n 1)
+          test -n "$APK_PATH"
+          cp "$APK_PATH" "build/export/maps-${{ github.ref_name }}.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: maps-${{ github.ref_name }}
+          path: android/build/export/maps-${{ github.ref_name }}.apk
+          if-no-files-found: error

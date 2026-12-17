@@ -30,8 +30,10 @@ import app.organicmaps.sdk.routing.TransitRouteInfo;
 import app.organicmaps.settings.DrivingOptionsActivity;
 import app.organicmaps.util.UiUtils;
 import app.organicmaps.util.Utils;
+import app.organicmaps.widget.LiquidGlassHelper;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 public class RoutingPlanFragment extends Fragment implements View.OnLayoutChangeListener, RoutingBottomMenuListener
 {
@@ -146,6 +148,26 @@ public class RoutingPlanFragment extends Fragment implements View.OnLayoutChange
 
     final View closeButton = mRoutingTypesContainer.findViewById(R.id.back);
     closeButton.setOnClickListener(v -> mRoutingPlanController.handleBackPress());
+
+    LiquidGlassHelper.applyGlassSurface(mFrame, R.drawable.bg_liquid_glass_sheet,
+        R.drawable.bg_liquid_glass_sheet_fallback, 24f, 12f);
+    LiquidGlassHelper.applyGlassSurface(mButtonsLayout, R.drawable.bg_liquid_glass_bar,
+        R.drawable.bg_liquid_glass_bar_fallback, 0f, 12f);
+    final View pill = mRoutingTypesContainer.findViewById(R.id.routing_types_pill);
+    if (pill != null)
+      LiquidGlassHelper.applyGlassSurface(pill, R.drawable.routing_toolbar_pill_bg,
+          R.drawable.bg_liquid_glass_dock_fallback, 24f, 4f);
+    LiquidGlassHelper.attachLiquidPress(closeButton);
+    if (mSearchBtn instanceof FloatingActionButton)
+      LiquidGlassHelper.applyGlassFab((FloatingActionButton) mSearchBtn);
+    if (mBookmarkBtn instanceof FloatingActionButton)
+      LiquidGlassHelper.applyGlassFab((FloatingActionButton) mBookmarkBtn);
+    final View saveBtn = mButtonsLayout.findViewById(R.id.btn__save);
+    if (saveBtn instanceof FloatingActionButton)
+      LiquidGlassHelper.applyGlassFab((FloatingActionButton) saveBtn);
+    final View startBtn = mButtonsLayout.findViewById(R.id.start);
+    if (startBtn != null)
+      LiquidGlassHelper.attachLiquidPress(startBtn);
 
     setInsets();
     setupBottomSheetBehavior();
