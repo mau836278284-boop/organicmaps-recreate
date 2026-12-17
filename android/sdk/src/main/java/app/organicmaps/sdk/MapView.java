@@ -31,6 +31,7 @@ public class MapView extends TextureView implements TextureView.SurfaceTextureLi
   @Nullable
   private Surface mSurface;
   private final CopyOnWriteArrayList<WeakReference<Runnable>> mFrameListeners = new CopyOnWriteArrayList<>();
+  private final CopyOnWriteArrayList<WeakReference<Runnable>> mSurfaceListeners = new CopyOnWriteArrayList<>();
 
   public MapView(@NonNull Context context)
   {
@@ -82,6 +83,28 @@ public class MapView extends TextureView implements TextureView.SurfaceTextureLi
     }
   }
 
+  public void addSurfaceLifecycleListener(@NonNull Runnable listener)
+  {
+    for (WeakReference<Runnable> ref : mSurfaceListeners)
+    {
+      if (ref.get() == listener)
+        return;
+    }
+    mSurfaceListeners.add(new WeakReference<>(listener));
+  }
+
+  private void notifySurfaceListeners()
+  {
+    for (WeakReference<Runnable> ref : mSurfaceListeners)
+    {
+      Runnable listener = ref.get();
+      if (listener != null)
+        listener.run();
+      else
+        mSurfaceListeners.remove(ref);
+    }
+  }
+
   private void notifyFrameListeners()
   {
     for (WeakReference<Runnable> ref : mFrameListeners)
@@ -104,6 +127,7 @@ public class MapView extends TextureView implements TextureView.SurfaceTextureLi
     final Rect frame = new Rect(0, 0, width, height);
     mMap.onSurfaceCreated(getContext(), mSurface, frame, ConfigurationHelper.getDensityDpi(getResources()));
     mMap.onSurfaceChanged(getContext(), mSurface, frame, true);
+    notifySurfaceListeners();
     notifyFrameListeners();
   }
 
@@ -114,6 +138,7 @@ public class MapView extends TextureView implements TextureView.SurfaceTextureLi
     if (mSurface == null)
       return;
     mMap.onSurfaceChanged(getContext(), mSurface, new Rect(0, 0, width, height), false);
+    notifySurfaceListeners();
     notifyFrameListeners();
   }
 

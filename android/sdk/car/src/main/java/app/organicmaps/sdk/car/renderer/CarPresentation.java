@@ -6,7 +6,6 @@ import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.Display;
 import android.view.Gravity;
-import android.view.SurfaceHolder;
 import android.widget.FrameLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -68,23 +67,7 @@ final class CarPresentation extends Presentation
     applyVisibleArea();
 
     mMapController = new MapController(mapView, mLocationHelper, mMapRenderingListener, null, false);
-    mapView.getHolder().addCallback(new SurfaceHolder.Callback() {
-      @Override
-      public void surfaceChanged(@NonNull SurfaceHolder holder, int format, int width, int height)
-      {
-        mMapController.updateMyPositionRoutingOffset(0);
-      }
-
-      @Override
-      public void surfaceCreated(@NonNull SurfaceHolder holder)
-      {
-        mMapController.updateMyPositionRoutingOffset(0);
-      }
-
-      @Override
-      public void surfaceDestroyed(@NonNull SurfaceHolder holder)
-      {}
-    });
+    mapView.addSurfaceLifecycleListener(() -> mMapController.updateMyPositionRoutingOffset(0));
   }
 
   void startPresenting()
