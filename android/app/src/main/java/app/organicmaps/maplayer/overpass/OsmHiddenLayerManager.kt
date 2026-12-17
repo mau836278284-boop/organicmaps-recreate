@@ -71,9 +71,6 @@ object OsmHiddenLayerManager {
     @JvmStatic
     fun isLoading(): Boolean = isLoadingFlag.get()
 
-    val isLoading: Boolean
-        get() = isLoadingFlag.get()
-
     @JvmStatic
     fun findCategory(): BookmarkCategory? {
         for (category in BookmarkManager.INSTANCE.categories) {

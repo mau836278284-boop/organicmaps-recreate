@@ -38,7 +38,7 @@ object OsmHiddenLayerDialog {
                 OsmHiddenLayerManager.setPresetEnabled(appContext, presets[which], isChecked)
             }
             .setPositiveButton(R.string.osm_hidden_btn_load) { _, _ ->
-                if (OsmHiddenLayerManager.isLoading) {
+                if (OsmHiddenLayerManager.isLoading()) {
                     Toast.makeText(appContext, R.string.osm_hidden_loading, Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
